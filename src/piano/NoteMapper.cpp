@@ -10,8 +10,8 @@ string NoteMapper::toMusicalNote(
     const string& physicalNote
 ) const
 {
-    // Les touches blanches portent deja
-    // directement leur nom musical.
+    // Die weißen Tasten tragen bereits
+    // ihren musikalischen Namen.
     if (
         physicalNote.rfind(
             "BLACK_",
@@ -23,9 +23,9 @@ string NoteMapper::toMusicalNote(
     }
 
 
-    // Correspondance configurable entre
-    // les touches noires physiques et
-    // les notes musicales.
+    // Konfigurierbare Zuordnung zwischen
+    // den physischen schwarzen Tasten und
+    // den musikalischen Noten.
     static const unordered_map<string, string>
         blackKeyMapping = {
 
@@ -58,7 +58,7 @@ string NoteMapper::toMusicalNote(
     }
 
 
-    // Securite :
-    // identifiant inconnu.
+    // Sicherheitsprüfung:
+    // Unbekannte Kennung.
     return physicalNote;
 }

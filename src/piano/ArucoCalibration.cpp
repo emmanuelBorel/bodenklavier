@@ -21,7 +21,7 @@ bool ArucoCalibration::loadReference() {
     cv::FileStorage fs(configPath_, cv::FileStorage::READ);
 
     if (!fs.isOpened()) {
-        std::cerr << "Reference ArUco introuvable : "
+        std::cerr << "ArUco-Referenz nicht gefunden : "
                   << configPath_ << "\n";
         return false;
     }
@@ -55,14 +55,14 @@ bool ArucoCalibration::loadReference() {
     }
 
     if (loaded.size() != 4) {
-        std::cerr << "Reference ArUco incomplete.\n";
+        std::cerr << "ArUco-Referenz unvollständig.\n";
         return false;
     }
 
     references_ = std::move(loaded);
     reset();
 
-    std::cout << "Reference ArUco chargee : "
+    std::cout << "ArUco-Referenz geladen : "
               << configPath_ << "\n";
 
     return true;
@@ -83,12 +83,12 @@ float ArucoCalibration::median(std::vector<float> values) {
 bool ArucoCalibration::processFrame(const cv::Mat& bgr) {
     if (calibrated_ || references_.size() != 4 ||bgr.empty()) 
         return false;
-        //compter chaque image analysée
+        //Jedes analysierte Bild zählen
         ++totalFrames_;
     
 
-    // La detection doit se faire sur l'image
-    // retournee horizontalement, comme dans
+    // Die Erkennung muss auf dem horizontal
+    // gespiegelten Bild erfolgen, wie in
     // aruco_auto_test.cpp.
     cv::Mat flipped;
     cv::flip(bgr, flipped, 1);
@@ -127,8 +127,8 @@ bool ArucoCalibration::processFrame(const cv::Mat& bgr) {
         return false;
     }
 
-    // Convention : ID 0, 1, 2, 3.
-    // Meme association que la reference enregistree.
+    // Konvention: ID 0, 1, 2, 3.
+    // Gleiche Zuordnung wie in der gespeicherten Referenz.
     std::array<cv::Point2f, 4> currentCorners;
 
     const std::vector<cv::Point2f> local = {
@@ -191,9 +191,9 @@ bool ArucoCalibration::processFrame(const cv::Mat& bgr) {
     calibrated_ = true;
 
     std::cout
-        << "Calibration ArUco verrouillee apres "
+        << "ArUco-Kalibrierung abgeschlossen nach "
         << collectedFrames_
-        << " images valides.\n";
+        << " gültigen Bildern.\n";
 
     return true;
 }
@@ -207,7 +207,7 @@ void ArucoCalibration::reset() {
     collectedFrames_ = 0;
     calibrated_ = false;
 
-    //Reinitialiser les compteurs de diagnostic
+    //Diagnosezähler zurücksetzen
     totalFrames_ = 0;
     incompleteFrames_ = 0;
 

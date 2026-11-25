@@ -48,7 +48,7 @@ Für die stabile Anbindung der Orbbec Astra wird zunächst die native OpenNI2-C+
 
 ### Phase 3 – Kalibrierung der Bodenmatte
 
-**Status:** In Vorbereitung
+**Status:** Manuelle und markerbasierte Verfahren implementiert; weitere Validierung offen
 
 **Referenzmatte:**
 
@@ -57,9 +57,9 @@ Für die stabile Anbindung der Orbbec Astra wird zunächst die native OpenNI2-C+
 - Weiße Tasten: 14
 - Schwarze Tasten: 10
 
-**Nächstes Ziel:**
+**Ziel:**
 
-Entwicklung eines Kalibrierungsverfahrens zur Zuordnung der realen Bodenmatte zu den Bild- und Tiefenkoordinaten.
+Zuordnung der realen Bodenmatte zu den Bild- und Tiefenkoordinaten. Die späteren Entwicklungsschritte sind unten dokumentiert.
 
 ## 06.10.2026 – Integration realistischer Klavierklänge und erfolgreicher End-to-End-Test
 
@@ -252,3 +252,110 @@ Mit diesem Entwicklungsschritt wurde ein wichtiger Meilenstein erreicht:
 Der 3D-basierte Prototyp des Bodenklaviers kann auf dem Raspberry Pi 5
 Tasteninteraktionen erkennen und die entsprechenden realistischen
 Klavierklänge in Echtzeit wiedergeben.
+
+---
+
+## 09.10.2026 – Versuche zur Bodenkontakterkennung und ArUco-Kalibrierung
+
+### Bodenkontakt
+
+Für die Untersuchung der tatsächlichen Berührung wurde unter
+`tests/bodenkontakt/` ein separates C++-Experiment angelegt. Es vergleicht
+Tiefenwerte eines ausgewählten Bildbereichs mit einer Referenzaufnahme und
+speichert Kennzahlen sowie Bilder der untersuchten Region. Neben der Anzahl und
+dem Anteil veränderter Pixel werden unter anderem Tiefendifferenzen und
+Perzentile erfasst. Untersucht werden die Zustände EMPTY, HOVER und CONTACT.
+
+Die Pilotdaten enthalten je eine Messung für die leere Taste, drei Hover-Zustände
+und Kontakt. In der späteren Datei
+`evaluation/bodenkontakt/main/bodenkontakt_main.csv` liegen für einen Versuch
+Messungen bei 200, 100 und 50 mm sowie bei Kontakt vor. Dort betragen die
+Anteile veränderter Pixel beispielsweise 0,6 % bei HOVER_200MM, 21,1 % bei
+HOVER_100MM, 56,9 % bei HOVER_50MM und 51,6 % bei CONTACT. Die Werte stammen
+aus einem einzelnen erfassten Durchlauf und belegen noch keine zuverlässige
+Klassifikation. Insbesondere unterscheidet der Anteil allein in diesem Beispiel
+einen nahen schwebenden Fuß nicht eindeutig von Kontakt.
+
+Die vorhandenen Sitzungen sind unterschiedlich umfangreich; `session_03`
+enthält beispielsweise nur EMPTY und CONTACT. Vor einer Festlegung von
+Schwellenwerten sind vollständige Wiederholungen unter vergleichbaren Bedingungen
+und eine Auswertung der Streuung nötig. Die Erkennung einer Tiefenänderung ist
+daher weiterhin nicht mit einem nachgewiesenen Bodenkontakt gleichzusetzen.
+
+### Erste automatische Kalibrierung
+
+Parallel entstanden erste Versuche mit ArUco-Markern und OpenCV. Die Marker
+sollen bekannte Bezugspunkte liefern, aus denen sich die Lage der Matte im Bild
+und die perspektivische Transformation bestimmen lassen. Testprogramme,
+Markerbilder und Referenzdaten liegen unter `tests/aruco/`. Die Qualität der
+Erkennung hängt unter anderem von sichtbaren und korrekt erkannten Markern ab.
+
+---
+
+## 13.10.2026 – Integration der ArUco-Kalibrierung in den Tiefenprototyp
+
+Das Modul `ArucoCalibration` wurde in `bodenklavier_visual` eingebunden. Es
+lädt eine Referenzdatei, verarbeitet Marker im Farbbild und liefert die
+Eckpunkte für die Kalibrierung der Matte. Die manuelle Vier-Punkt-Kalibrierung
+bleibt als Alternative verfügbar; eine erneute Kalibrierung kann ausgelöst
+werden. Die Referenzdatei beschreibt eine entzerrte Fläche von 1275 × 400
+Pixeln und markerbezogene Eckpunktkoordinaten.
+
+Der Git-Verlauf bezeichnet diesen Stand als funktionsfähige Depth-Version nach
+Tests T1–T6. Detaillierte Testprotokolle oder Messwerte zu diesen Tests sind im
+Repository nicht dokumentiert; daraus lässt sich deshalb keine allgemeine
+Erfolgsquote der automatischen Kalibrierung ableiten.
+
+---
+
+## 19.10.2026 – RGB-Vergleichsprototyp
+
+Als zweite Verarbeitungskette wurde `bodenklavier_rgb` aufgebaut. Die
+Anwendung liest Bilder einer Kamera über OpenCV/V4L2 ein und verwendet eine
+entzerrte Referenzansicht der Matte. Änderungen gegenüber dem Referenzbild
+werden in einer Maske ausgewertet und den Tastenzonen zugeordnet. Die bereits
+vorhandenen Komponenten für Tastenlayout, Konfliktauflösung, Zustandsverwaltung,
+Notenzuordnung und Audioausgabe werden auch hier verwendet.
+
+Der Git-Verlauf dokumentiert Zwischenstände zur Erkennung von 24 Tasten,
+Rauschfilterung, Tonerzeugung und CMake-Integration. Die RGB-Variante ist damit
+als Vergleichsprototyp vorhanden. Ein quantitativer Vergleich ihrer Genauigkeit,
+Reaktionszeit und Ressourcenlast mit der Tiefenkamera ist daraus noch nicht
+abzuleiten.
+
+---
+
+## 17.11.2026 – Weiterentwicklung der RGB-Kalibrierung
+
+Der zuletzt gesicherte Stand erweitert den RGB-Prototyp um Referenzdateien und
+ArUco-basierte Geometrie. `config/calibration/rgb_reference.yml` enthält die
+Bildgröße und manuell bestimmten Eckpunkte; `rgb_aruco_points.yml` enthält
+Referenzpunkte der Marker in der entzerrten Ansicht. Hilfsprogramme zur
+manuellen Kalibrierung und zur Erstellung einer ArUco-Referenz liegen unter
+`src_cpp/`. Die aktuelle RGB-Anwendung liest diese Daten und prüft die
+Bildauflösung. Die Referenz gilt für den jeweiligen Kameraaufbau und muss bei
+veränderten Bedingungen überprüft beziehungsweise neu erstellt werden.
+
+---
+
+## Gesamtstand und nächste Schritte
+
+Das Repository enthält einen spielbaren Tiefenkamera-Prototyp mit Audioausgabe,
+einen RGB-Vergleichsprototyp sowie Werkzeuge für manuelle und markerbasierte
+Kalibrierung. Die Entwicklungsstände und die gespeicherten Messungen zeigen den
+Fortschritt, ersetzen aber keine systematische Evaluation unter gleichen
+Versuchsbedingungen.
+
+Für den Abschluss der Untersuchung stehen insbesondere folgende Arbeiten aus:
+
+1. Bodenkontaktversuche mit vollständigen, wiederholten Messreihen für leere
+   Taste, verschiedene Hover-Höhen und Kontakt durchführen und auswerten.
+2. Konflikte benachbarter schwarzer Tasten und deren musikalische Zuordnung an
+   der realen Matte überprüfen.
+3. Manuelle und automatische Kalibrierung auf Zuverlässigkeit und
+   Wiederholbarkeit untersuchen.
+4. Tiefenkamera und RGB-Kamera anhand gleicher Szenarien vergleichen:
+   Erkennungen, Fehlaktivierungen, Reaktionszeit, Beleuchtung sowie FPS und
+   Ressourcenverbrauch dokumentieren.
+5. Ergebnisse, Versuchsaufbau und Grenzen nachvollziehbar festhalten; MIDI bleibt
+   eine optionale Erweiterung.

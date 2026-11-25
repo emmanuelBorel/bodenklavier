@@ -43,7 +43,7 @@ namespace
 
 
     // ========================================================
-    // SOURIS
+    // MAUS
     // ========================================================
 
     void mouseCallback(
@@ -60,7 +60,7 @@ namespace
             pointSelected = true;
 
             cout
-                << "Point RGB selectionne : "
+                << "RGB-Punkt ausgewählt: "
                 << x << ", " << y
                 << endl;
         }
@@ -99,7 +99,7 @@ namespace
 
 
     // ========================================================
-    // LECTURE DEPTH
+    // TIEFENBILD EINLESEN
     // ========================================================
 
     bool readDepthFrame(
@@ -143,7 +143,7 @@ namespace
 
 
     // ========================================================
-    // LECTURE RGB
+    // RGB-BILD EINLESEN
     // ========================================================
 
     bool readColorFrame(
@@ -191,7 +191,7 @@ namespace
 
 
     // ========================================================
-    // MOYENNE SUR PLUSIEURS FRAMES
+    // MITTELWERT ÜBER MEHRERE BILDER
     // ========================================================
 
     Mat captureAverageDepth(
@@ -327,7 +327,7 @@ namespace
 
 
     // ========================================================
-    // CALCUL MESURE
+    // MESSWERTBERECHNUNG
     // ========================================================
 
     Measurement calculateMeasurement(
@@ -401,9 +401,9 @@ namespace
                 }
 
 
-                // Seulement pour quantifier les pixels
-                // significativement differents.
-                // Ce n'est PAS le seuil final de contact.
+                // Nur zur Quantifizierung der Pixel, die sich
+                // signifikant unterscheiden.
+                // Dies ist NICHT der endgültige Kontaktschwellenwert.
                 if (difference > 30.0)
                 {
                     result.changedPixels++;
@@ -475,7 +475,7 @@ namespace
 
 
     // ========================================================
-    // AFFICHAGE MESURE
+    // MESSWERTANZEIGE
     // ========================================================
 
     void printMeasurement(
@@ -484,26 +484,26 @@ namespace
     {
         cout
             << "\n====================================\n"
-            << "MESURE : " << m.state << "\n"
+            << "MESSUNG: " << m.state << "\n"
             << "====================================\n"
-            << "Pixels valides      : "
+            << "Gültige Pixel       : "
             << m.validPixels << "\n"
-            << "Pixels modifies     : "
+            << "Veränderte Pixel    : "
             << m.changedPixels << "\n"
-            << "Ratio modifie       : "
+            << "Veränderter Anteil  : "
             << fixed << setprecision(3)
             << m.changedRatio * 100.0
             << " %\n"
-            << "Difference moyenne  : "
+            << "Mittlere Differenz  : "
             << m.meanDifference
             << " mm\n"
-            << "Difference mediane  : "
+            << "Mediane Differenz   : "
             << m.medianDifference
             << " mm\n"
-            << "Difference minimale : "
+            << "Minimale Differenz  : "
             << m.minDifference
             << " mm\n"
-            << "Difference maximale : "
+            << "Maximale Differenz  : "
             << m.maxDifference
             << " mm\n"
             << "====================================\n"
@@ -534,7 +534,7 @@ namespace
         if (!file)
         {
             cerr
-                << "Impossible d'ouvrir "
+                << "Öffnen fehlgeschlagen: "
                 << csvPath
                 << endl;
 
@@ -590,7 +590,7 @@ int main()
     )
     {
         cerr
-            << "Erreur OpenNI : "
+            << "OpenNI-Fehler : "
             << OpenNI::getExtendedError()
             << endl;
 
@@ -607,7 +607,7 @@ int main()
     )
     {
         cerr
-            << "Erreur camera : "
+            << "Kamerafehler: "
             << OpenNI::getExtendedError()
             << endl;
 
@@ -633,7 +633,7 @@ int main()
     )
     {
         cerr
-            << "Erreur creation Depth."
+            << "Fehler beim Erstellen des Tiefenstreams."
             << endl;
 
         device.close();
@@ -649,7 +649,7 @@ int main()
     )
     {
         cerr
-            << "Erreur demarrage Depth."
+            << "Fehler beim Starten des Tiefenstreams."
             << endl;
 
         depthStream.destroy();
@@ -661,7 +661,7 @@ int main()
 
 
     cout
-        << "Flux Depth demarre."
+        << "Tiefenstream gestartet."
         << endl;
 
 
@@ -679,7 +679,7 @@ int main()
     )
     {
         cerr
-            << "Aucun capteur couleur."
+            << "Kein Farbsensor vorhanden."
             << endl;
 
         depthStream.stop();
@@ -700,7 +700,7 @@ int main()
     )
     {
         cerr
-            << "Erreur creation RGB."
+            << "Fehler beim Erstellen des RGB-Streams."
             << endl;
 
         depthStream.stop();
@@ -718,7 +718,7 @@ int main()
     )
     {
         cerr
-            << "Erreur demarrage RGB."
+            << "Fehler beim Starten des RGB-Streams."
             << endl;
 
         colorStream.destroy();
@@ -734,7 +734,7 @@ int main()
 
 
     cout
-        << "Flux RGB demarre."
+        << "RGB-Stream gestartet."
         << endl;
 
 
@@ -762,13 +762,13 @@ int main()
             registrationEnabled = true;
 
             cout
-                << "Registration DEPTH_TO_COLOR activee."
+                << "Registrierung DEPTH_TO_COLOR aktiviert."
                 << endl;
         }
         else
         {
             cerr
-                << "Echec registration : "
+                << "Registrierung fehlgeschlagen: "
                 << OpenNI::getExtendedError()
                 << endl;
         }
@@ -777,7 +777,7 @@ int main()
     {
         cerr
             << "Registration DEPTH_TO_COLOR "
-            << "non supportee."
+            << "nicht unterstützt."
             << endl;
     }
 
@@ -798,7 +798,7 @@ int main()
 
 
     // ========================================================
-    // FENETRES
+    // FENSTER
     // ========================================================
 
     namedWindow(
@@ -840,22 +840,22 @@ int main()
 
 
     cout
-        << "\nCOMMANDES\n"
+        << "\nBEDIENUNG\n"
         << "----------------------------------------\n"
-        << "Clic gauche RGB : choisir une touche\n"
-        << "R : reference tapis vide\n"
+        << "Linksklick im RGB-Bild: Taste auswählen\n"
+        << "R : Referenz der leeren Matte\n"
         << "1 : EMPTY\n"
         << "2 : HOVER_20\n"
         << "3 : HOVER_10\n"
         << "4 : HOVER_5\n"
         << "5 : CONTACT\n"
-        << "Q : quitter\n"
+        << "Q : Beenden\n"
         << "----------------------------------------\n"
         << endl;
 
 
     // ========================================================
-    // BOUCLE
+    // SCHLEIFE
     // ========================================================
 
     while (true)
@@ -914,10 +914,10 @@ int main()
 
         if (pointSelected)
         {
-            // Coordonnees RGB -> Depth.
+            // RGB-Koordinaten -> Tiefenkoordinaten.
             //
-            // Meme avec registration activee, on ne suppose
-            // pas que les deux resolutions sont identiques.
+            // Auch bei aktivierter Registrierung wird nicht angenommen,
+            // dass beide Auflösungen identisch sind.
 
             const double scaleX =
                 static_cast<double>(
@@ -1045,7 +1045,7 @@ int main()
 
             referenceCaptured
                 ? "Reference: OK"
-                : "Reference: NON",
+                : "Referenz: NEIN",
 
             Point(20, 35),
 
@@ -1099,11 +1099,11 @@ int main()
         )
         {
             cout
-                << "\nCapture reference..."
+                << "\nReferenzaufnahme..."
                 << endl;
 
             cout
-                << "Le tapis doit etre vide."
+                << "Die Matte muss leer sein."
                 << endl;
 
 
@@ -1117,9 +1117,9 @@ int main()
 
 
             cout
-                << "Reference enregistree sur "
+                << "Referenz aufgenommen über "
                 << NUMBER_OF_FRAMES
-                << " frames."
+                << " Bilder."
                 << endl;
 
             continue;
@@ -1162,8 +1162,8 @@ int main()
         if (!pointSelected)
         {
             cout
-                << "Clique d'abord sur une touche "
-                << "dans la fenetre RGB."
+                << "Zuerst eine Taste "
+                << "im RGB-Fenster anklicken."
                 << endl;
 
             continue;
@@ -1173,8 +1173,8 @@ int main()
         if (!referenceCaptured)
         {
             cout
-                << "Capture d'abord la reference "
-                << "avec R."
+                << "Zuerst die Referenz "
+                << "mit R aufnehmen."
                 << endl;
 
             continue;
@@ -1182,7 +1182,7 @@ int main()
 
 
         cout
-            << "\nCapture : "
+            << "\nAufnahme: "
             << state
             << endl;
 
@@ -1194,7 +1194,7 @@ int main()
 
 
         // ----------------------------------------------------
-        // Conversion RGB -> Depth pour la mesure
+        // RGB- zu Tiefenkoordinaten für die Messung umrechnen
         // ----------------------------------------------------
 
         const double scaleX =
@@ -1305,7 +1305,7 @@ int main()
 
 
     cout
-        << "Experiment termine."
+        << "Experiment abgeschlossen."
         << endl;
 
 

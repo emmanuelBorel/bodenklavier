@@ -8,7 +8,7 @@ OPENNI_PATH = os.environ["OPENNI2_REDIST"]
 openni2.initialize(OPENNI_PATH)
 
 dev = openni2.Device.open_any()
-print("Caméra détectée :", dev.get_device_info().name)
+print("Kamera erkannt:", dev.get_device_info().name)
 
 depth_stream = dev.create_depth_stream()
 depth_stream.set_video_mode(

@@ -16,4 +16,4 @@ for marker_id in range(4):
 
     path = output / f"aruco_{marker_id}.png"
     cv2.imwrite(str(path), marker)
-    print(f"Créé : {path}")
+    print(f"Erstellt: {path}")

@@ -15,7 +15,7 @@ vector<int> ConflictResolver::resolve(
 
 
     // ========================================================
-    // 1. Nettoyer les indices recus
+    // 1. Empfangene Indizes bereinigen
     // ========================================================
 
     vector<int> validDetectedKeys;
@@ -28,7 +28,7 @@ vector<int> ConflictResolver::resolve(
             index < static_cast<int>(keys.size())
         )
         {
-            // Eviter les doublons
+            // Duplikate vermeiden
             if (
                 find(
                     validDetectedKeys.begin(),
@@ -46,7 +46,7 @@ vector<int> ConflictResolver::resolve(
 
 
     // ========================================================
-    // 2. Conserver toutes les touches noires detectees
+    // 2. Alle erkannten schwarzen Tasten behalten
     // ========================================================
 
     for (int index : validDetectedKeys)
@@ -59,7 +59,7 @@ vector<int> ConflictResolver::resolve(
 
 
     // ========================================================
-    // 3. Examiner les touches blanches
+    // 3. Weiße Tasten prüfen
     // ========================================================
 
     for (int whiteIndex : validDetectedKeys)
@@ -88,8 +88,8 @@ vector<int> ConflictResolver::resolve(
                 keys[blackIndex].zone;
 
 
-            // Intersection geometrique entre
-            // la touche blanche et la touche noire.
+            // Geometrische Überschneidung zwischen
+            // der weißen und der schwarzen Taste.
             cv::Rect intersection =
                 whiteZone & blackZone;
 
@@ -103,8 +103,8 @@ vector<int> ConflictResolver::resolve(
         }
 
 
-        // Pas de conflit avec une noire detectee :
-        // on garde la blanche.
+        // Kein Konflikt mit einer erkannten schwarzen Taste:
+        // Die weiße Taste bleibt erhalten.
         if (!conflictWithBlackKey)
         {
             result.push_back(whiteIndex);
@@ -113,7 +113,7 @@ vector<int> ConflictResolver::resolve(
 
 
     // ========================================================
-    // 4. Garder un ordre stable
+    // 4. Stabile Reihenfolge beibehalten
     // ========================================================
 
     sort(

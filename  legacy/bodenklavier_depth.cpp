@@ -19,7 +19,7 @@ int main() {
     Status rc = OpenNI::initialize();
 
     if (rc != STATUS_OK) {
-        cerr << "Erreur OpenNI: "
+        cerr << "OpenNI-Fehler: "
              << OpenNI::getExtendedError()
              << endl;
         return 1;
@@ -29,7 +29,7 @@ int main() {
     rc = device.open(ANY_DEVICE);
 
     if (rc != STATUS_OK) {
-        cerr << "Erreur ouverture caméra"
+        cerr << "Fehler beim Öffnen der Kamera"
              << endl;
         return 1;
     }
@@ -39,7 +39,7 @@ int main() {
                             SENSOR_DEPTH);
 
     if (rc != STATUS_OK) {
-        cerr << "Erreur stream depth"
+        cerr << "Fehler beim Tiefenstream"
              << endl;
         return 1;
     }
@@ -56,7 +56,7 @@ int main() {
         {"SOL", 512, 639, false}
     };
 
-    cout << "Bodenklavier actif."
+    cout << "Bodenklavier aktiv."
          << endl;
 
     while (true) {
@@ -120,7 +120,7 @@ int main() {
                 && !key.isPressed) {
 
                 cout
-                << "TOUCHE : "
+                << "TASTE : "
                 << key.note
                 << endl;
 

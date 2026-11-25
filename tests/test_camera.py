@@ -3,14 +3,14 @@ import cv2
 cap = cv2.VideoCapture(0)
 
 if not cap.isOpened():
-    print("Erreur : caméra non détectée avec OpenCV.")
+    print("Fehler: OpenCV hat keine Kamera erkannt.")
     exit()
 
 while True:
     ret, frame = cap.read()
 
     if not ret:
-        print("Erreur : impossible de lire l'image.")
+        print("Fehler: Bild konnte nicht gelesen werden.")
         break
 
     cv2.imshow("Camera Test", frame)

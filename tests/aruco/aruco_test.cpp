@@ -10,13 +10,13 @@ int main() {
     using namespace openni;
 
     if (OpenNI::initialize() != STATUS_OK) {
-        std::cerr << "Erreur initialisation OpenNI\n";
+        std::cerr << "Fehler bei der OpenNI-Initialisierung\n";
         return 1;
     }
 
     Device device;
     if (device.open(ANY_DEVICE) != STATUS_OK) {
-        std::cerr << "Impossible d'ouvrir Astra\n";
+        std::cerr << "Astra konnte nicht geöffnet werden\n";
         OpenNI::shutdown();
         return 1;
     }
@@ -24,7 +24,7 @@ int main() {
     VideoStream colorStream;
     if (colorStream.create(device, SENSOR_COLOR) != STATUS_OK ||
         colorStream.start() != STATUS_OK) {
-        std::cerr << "Impossible de demarrer RGB\n";
+        std::cerr << "RGB-Stream konnte nicht gestartet werden\n";
         colorStream.destroy();
         device.close();
         OpenNI::shutdown();
@@ -37,7 +37,7 @@ int main() {
 
     cv::aruco::ArucoDetector detector(dictionary);
 
-    std::cout << "Detection ArUco active. Q = quitter\n";
+    std::cout << "ArUco-Erkennung aktiv. Q = Beenden\n";
 
     while (true) {
         VideoFrameRef frame;
@@ -57,7 +57,7 @@ int main() {
 
         cv::Mat bgr;
         cv::cvtColor(rgb, bgr, cv::COLOR_RGB2BGR);
-        // Corriger l'inversion horizontale du flux RGB
+        // Horizontale Spiegelung des RGB-Streams korrigieren
         cv::flip(bgr, bgr, 1);
 
         std::vector<int> ids;
@@ -71,7 +71,7 @@ int main() {
 
         cv::putText(
             bgr,
-            "Marqueurs detectes : " + std::to_string(ids.size()),
+            "Erkannte Marker: " + std::to_string(ids.size()),
             cv::Point(15, 30),
             cv::FONT_HERSHEY_SIMPLEX,
             0.7,
@@ -85,7 +85,7 @@ int main() {
 
         if (key == 's' || key == 'S') {
         cv::imwrite("tests/aruco/capture_astra.png", bgr);
-        std::cout << "Image RGB enregistree !" << std::endl;
+        std::cout << "RGB-Bild gespeichert!" << std::endl;
         }
         if (key == 'q' || key == 'Q') {
             break;

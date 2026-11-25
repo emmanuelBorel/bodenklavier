@@ -17,13 +17,13 @@ using namespace openni;
 namespace fs = std::filesystem;
 
 // ============================================================
-// CONFIGURATION DE L'EXPERIENCE
+// VERSUCHSKONFIGURATION
 // ============================================================
 
 const int NUMBER_OF_FRAMES = 30;
 
-// Seuil uniquement descriptif.
-// Ce n'est PAS encore notre seuil de contact.
+// Schwellenwert nur zur Beschreibung.
+// Dies ist noch KEIN Kontaktschwellenwert.
 const int CHANGE_THRESHOLD_MM = 30;
 
 const int MAX_TRIALS = 10;
@@ -38,7 +38,7 @@ const std::string CSV_FILE =
     "evaluation/bodenkontakt/main/bodenkontakt_main.csv";
 
 // ============================================================
-// ETATS EXPERIMENTAUX
+// VERSUCHSZUSTÄNDE
 // ============================================================
 
 const std::vector<std::string> STATES = {
@@ -50,7 +50,7 @@ const std::vector<std::string> STATES = {
 };
 
 // ============================================================
-// VARIABLES ROI
+// ROI-VARIABLEN
 // ============================================================
 
 cv::Rect selectedColorROI;
@@ -60,7 +60,7 @@ cv::Point dragStart;
 bool dragging = false;
 
 // ============================================================
-// STRUCTURE MESURE
+// MESSDATENSTRUKTUR
 // ============================================================
 
 struct Measurement {
@@ -86,7 +86,7 @@ struct Measurement {
 };
 
 // ============================================================
-// OUTILS STATISTIQUES
+// STATISTISCHE HILFSFUNKTIONEN
 // ============================================================
 
 double percentile(std::vector<double> values, double p)
@@ -123,7 +123,7 @@ double mean(const std::vector<double>& values)
 }
 
 // ============================================================
-// SOURIS : SELECTION RECTANGULAIRE DE LA ROI
+// MAUS: RECHTECKIGE ROI-AUSWAHL
 // ============================================================
 
 void mouseCallback(int event, int x, int y, int, void*)
@@ -178,7 +178,7 @@ void mouseCallback(int event, int x, int y, int, void*)
             roiSelected = true;
 
             std::cout
-                << "\nROI RGB selectionnee : "
+                << "\nRGB-ROI ausgewählt: "
                 << "x=" << selectedColorROI.x
                 << ", y=" << selectedColorROI.y
                 << ", w=" << selectedColorROI.width
@@ -190,14 +190,14 @@ void mouseCallback(int event, int x, int y, int, void*)
             roiSelected = false;
 
             std::cout
-                << "\nROI trop petite. "
-                << "Selectionne une zone plus grande.\n";
+                << "\nROI zu klein. "
+                << "Einen größeren Bereich auswählen.\n";
         }
     }
 }
 
 // ============================================================
-// LECTURE DEPTH
+// TIEFENBILD EINLESEN
 // ============================================================
 
 bool readDepthFrame(VideoStream& depthStream, cv::Mat& depth)
@@ -223,7 +223,7 @@ bool readDepthFrame(VideoStream& depthStream, cv::Mat& depth)
 }
 
 // ============================================================
-// LECTURE RGB
+// RGB-BILD EINLESEN
 // ============================================================
 
 bool readColorFrame(VideoStream& colorStream, cv::Mat& bgr)
@@ -253,7 +253,7 @@ bool readColorFrame(VideoStream& colorStream, cv::Mat& bgr)
 }
 
 // ============================================================
-// MOYENNE DE 30 FRAMES DEPTH
+// MITTELWERT AUS 30 TIEFENBILDERN
 // ============================================================
 
 cv::Mat captureAverageDepth(VideoStream& depthStream)
@@ -329,7 +329,7 @@ cv::Mat captureAverageDepth(VideoStream& depthStream)
 }
 
 // ============================================================
-// CONVERSION ROI RGB -> DEPTH
+// ROI-UMRECHNUNG RGB -> TIEFE
 // ============================================================
 
 cv::Rect convertColorROIToDepth(
@@ -383,7 +383,7 @@ cv::Rect convertColorROIToDepth(
 }
 
 // ============================================================
-// CALCUL MESURE
+// MESSWERTBERECHNUNG
 // ============================================================
 
 Measurement calculateMeasurement(
@@ -609,7 +609,7 @@ void appendCSV(
 void loadTrialCounters(
     std::map<std::string, int>& trialCounters)
 {
-    // Initialisation à zéro
+    // Initialisierung mit null
     for (const auto& state : STATES)
     {
         trialCounters[state] = 0;
@@ -618,8 +618,8 @@ void loadTrialCounters(
     if (!fs::exists(CSV_FILE))
     {
         std::cout
-            << "\nAucun CSV existant : "
-            << "nouvelle campagne.\n";
+            << "\nKeine CSV-Datei vorhanden: "
+            << "neue Messreihe.\n";
 
         return;
     }
@@ -629,7 +629,7 @@ void loadTrialCounters(
     if (!file.is_open())
     {
         std::cerr
-            << "\nImpossible de lire : "
+            << "\nLesen fehlgeschlagen: "
             << CSV_FILE
             << "\n";
 
@@ -638,7 +638,7 @@ void loadTrialCounters(
 
     std::string line;
 
-    // Ignorer l'en-tête
+    // Kopfzeile überspringen
     std::getline(file, line);
 
     while (std::getline(file, line))
@@ -651,10 +651,10 @@ void loadTrialCounters(
         std::string trialString;
         std::string state;
 
-        // Colonne 1 = trial
+        // Spalte 1 = trial
         std::getline(ss, trialString, ',');
 
-        // Colonne 2 = state
+        // Spalte 2 = state
         std::getline(ss, state, ',');
 
         if (trialString.empty() || state.empty())
@@ -664,7 +664,7 @@ void loadTrialCounters(
         {
             int trial = std::stoi(trialString);
 
-            // On ne considère que les états connus
+            // Nur bekannte Zustände berücksichtigen
             if (trialCounters.find(state)
                 != trialCounters.end())
             {
@@ -678,7 +678,7 @@ void loadTrialCounters(
         catch (...)
         {
             std::cerr
-                << "Ligne CSV ignoree : "
+                << "CSV-Zeile übersprungen: "
                 << line
                 << "\n";
         }
@@ -686,7 +686,7 @@ void loadTrialCounters(
 
     std::cout
         << "\n====================================\n"
-        << "REPRISE DE LA CAMPAGNE\n"
+        << "FORTSETZUNG DER MESSREIHE\n"
         << "====================================\n";
 
     for (const auto& state : STATES)
@@ -707,7 +707,7 @@ void loadTrialCounters(
 }
 
 // ============================================================
-// NOM IMAGE
+// BILDNAME
 // ============================================================
 
 std::string makeImageFilename(
@@ -730,7 +730,7 @@ std::string makeImageFilename(
 }
 
 // ============================================================
-// AFFICHAGE RESULTAT
+// ERGEBNISANZEIGE
 // ============================================================
 
 void printMeasurement(
@@ -749,7 +749,7 @@ void printMeasurement(
         << "\n";
 
     std::cout
-        << "ETAT  : "
+        << "ZUSTAND: "
         << state
         << "\n";
 
@@ -757,17 +757,17 @@ void printMeasurement(
         << "====================================\n";
 
     std::cout
-        << "Pixels valides      : "
+        << "Gültige Pixel       : "
         << m.validPixels
         << "\n";
 
     std::cout
-        << "Pixels modifies     : "
+        << "Veränderte Pixel    : "
         << m.changedPixels
         << "\n";
 
     std::cout
-        << "Ratio modifie       : "
+        << "Veränderter Anteil  : "
         << std::fixed
         << std::setprecision(3)
         << m.changedRatio * 100.0
@@ -829,7 +829,7 @@ int main()
     if (rc != STATUS_OK)
     {
         std::cerr
-            << "Erreur OpenNI : "
+            << "OpenNI-Fehler : "
             << OpenNI::getExtendedError()
             << "\n";
 
@@ -843,7 +843,7 @@ int main()
     if (rc != STATUS_OK)
     {
         std::cerr
-            << "Impossible d'ouvrir Astra.\n"
+            << "Astra konnte nicht geöffnet werden.\n"
             << OpenNI::getExtendedError()
             << "\n";
 
@@ -867,7 +867,7 @@ int main()
     if (rc != STATUS_OK)
     {
         std::cerr
-            << "Impossible de creer DepthStream.\n";
+            << "Tiefenstream konnte nicht erstellt werden.\n";
 
         device.close();
         OpenNI::shutdown();
@@ -880,7 +880,7 @@ int main()
     if (rc != STATUS_OK)
     {
         std::cerr
-            << "Impossible de demarrer DepthStream.\n";
+            << "Tiefenstream konnte nicht gestartet werden.\n";
 
         depthStream.destroy();
         device.close();
@@ -901,7 +901,7 @@ int main()
     if (rc != STATUS_OK)
     {
         std::cerr
-            << "Impossible de creer ColorStream.\n";
+            << "Farbstrom konnte nicht erstellt werden.\n";
 
         depthStream.stop();
         depthStream.destroy();
@@ -916,7 +916,7 @@ int main()
     if (rc != STATUS_OK)
     {
         std::cerr
-            << "Impossible de demarrer ColorStream.\n";
+            << "Farbstrom konnte nicht gestartet werden.\n";
 
         colorStream.destroy();
         depthStream.stop();
@@ -946,13 +946,13 @@ int main()
         else
         {
             std::cout
-                << "Registration Depth -> Color : ECHEC\n";
+                << "Registrierung Tiefe -> Farbe: FEHLGESCHLAGEN\n";
         }
     }
     else
     {
         std::cout
-            << "Registration non supportee.\n";
+            << "Registrierung nicht unterstützt.\n";
     }
 
     // --------------------------------------------------------
@@ -960,7 +960,7 @@ int main()
     // --------------------------------------------------------
 
     std::cout
-        << "\nStabilisation de la camera...\n";
+        << "\nKamera wird stabilisiert...\n";
 
     for (int i = 0; i < 30; ++i)
     {
@@ -1005,16 +1005,16 @@ int main()
 
     std::cout
         << "\n====================================\n"
-        << "BODENKONTAKT - CAMPAGNE PRINCIPALE\n"
+        << "BODENKONTAKT - HAUPTMESSREIHE\n"
         << "====================================\n"
-        << "Souris : dessiner ROI sur RGB\n"
-        << "R      : reference tapis vide\n"
+        << "Maus: ROI im RGB-Bild zeichnen\n"
+        << "R      : Referenz der leeren Matte\n"
         << "1      : EMPTY\n"
         << "2      : HOVER_200MM\n"
         << "3      : HOVER_100MM\n"
         << "4      : HOVER_50MM\n"
         << "5      : CONTACT\n"
-        << "Q      : quitter\n"
+        << "Q      : Beenden\n"
         << "====================================\n";
 
     bool running = true;
@@ -1136,7 +1136,7 @@ int main()
             cv::waitKey(1) & 0xFF;
 
         // ----------------------------------------------------
-        // QUITTER
+        // BEENDEN
         // ----------------------------------------------------
 
         if (key == 'q' || key == 'Q')
@@ -1154,14 +1154,14 @@ int main()
             if (!roiSelected)
             {
                 std::cout
-                    << "\nSelectionne d'abord une ROI.\n";
+                    << "\nZuerst eine ROI auswählen.\n";
 
                 continue;
             }
 
             std::cout
-                << "\nCapture reference...\n"
-                << "Le tapis doit etre vide.\n";
+                << "\nReferenzaufnahme...\n"
+                << "Die Matte muss leer sein.\n";
 
             referenceDepth =
                 captureAverageDepth(
@@ -1169,15 +1169,15 @@ int main()
                 );
 
             std::cout
-                << "Reference enregistree sur "
+                << "Referenz aufgenommen über "
                 << NUMBER_OF_FRAMES
-                << " frames.\n";
+                << " Bilder.\n";
 
             continue;
         }
 
         // ----------------------------------------------------
-        // MESURE 1..5
+        // MESSUNG 1..5
         // ----------------------------------------------------
 
         if (key >= '1' && key <= '5')
@@ -1185,7 +1185,7 @@ int main()
             if (!roiSelected)
             {
                 std::cout
-                    << "\nErreur : ROI non selectionnee.\n";
+                    << "\nFehler: Keine ROI ausgewählt.\n";
 
                 continue;
             }
@@ -1193,8 +1193,8 @@ int main()
             if (referenceDepth.empty())
             {
                 std::cout
-                    << "\nErreur : capture d'abord "
-                    << "la reference avec R.\n";
+                    << "\nFehler: Zuerst "
+                    << "die Referenz mit R aufnehmen.\n";
 
                 continue;
             }
@@ -1210,9 +1210,9 @@ int main()
                 std::cout
                     << "\n"
                     << state
-                    << " possede deja "
+                    << " hat bereits "
                     << MAX_TRIALS
-                    << " mesures.\n";
+                    << " Messungen.\n";
 
                 continue;
             }
@@ -1221,7 +1221,7 @@ int main()
                 ++trialCounters[state];
 
             std::cout
-                << "\nCapture : "
+                << "\nAufnahme: "
                 << state
                 << " | Trial "
                 << trial
@@ -1264,7 +1264,7 @@ int main()
             );
 
             // ------------------------------------------------
-            // SAUVEGARDE CARTE DE DIFFERENCE ROI
+            // ROI-DIFFERENZBILD SPEICHERN
             // ------------------------------------------------
 
             cv::Mat croppedDifference =
@@ -1308,7 +1308,7 @@ int main()
                 << "\n";
 
             std::cout
-                << "Image : "
+                << "Bild: "
                 << imageFilename
                 << "\n";
         }
@@ -1331,7 +1331,7 @@ int main()
     cv::destroyAllWindows();
 
     std::cout
-        << "\nExperiment termine.\n";
+        << "\nExperiment abgeschlossen.\n";
 
     return 0;
 }

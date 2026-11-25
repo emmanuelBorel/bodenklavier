@@ -19,7 +19,7 @@ int main() {
     Status rc = OpenNI::initialize();
 
     if (rc != STATUS_OK) {
-        cerr << "Erreur OpenNI: "
+        cerr << "Error OpenNI: "
              << OpenNI::getExtendedError()
              << endl;
         return 1;

@@ -49,7 +49,7 @@ vector<int> TouchDetector::detectTouchedKeys(
 
 
     // ========================================================
-    // SECURITE
+    // SICHERHEIT
     // ========================================================
 
     if (
@@ -73,30 +73,30 @@ vector<int> TouchDetector::detectTouchedKeys(
 
 
     // ========================================================
-    // PARAMETRES DE DETECTION
+    // ERKENNUNGSPARAMETER
     // ========================================================
 
-    // Difference minimale entre tapis vide et image actuelle
-    // Valeurs en millimetres environ.
+    // Minimale Differenz zwischen leerer Matte und aktuellem Bild
+    // Werte ungefähr in Millimetern.
     const int whiteDepthThreshold = 80;
     const int blackDepthThreshold = 55;
 
-    // Pourcentage minimal de pixels modifies.
+    // Minimaler Anteil veränderter Pixel.
     const float whiteChangedRatio = 0.10f;
     const float blackChangedRatio = 0.055f;
 
-    // On agrandit legerement la zone de detection des
-    // touches noires pour tolerer les petites erreurs
-    // de calibration.
+    // Der Erkennungsbereich der schwarzen Tasten wird leicht
+    // vergrößert, um kleine Fehler bei der
+    // Kalibrierung auszugleichen.
     const int blackPaddingX = 8;
     const int blackPaddingY = 5;
 
-    // Echantillonnage
+    // Abtastung
     const int samplingStep = 3;
 
 
     // ========================================================
-    // 1. DETECTION BRUTE
+    // 1. ROHERKENNUNG
     // ========================================================
 
     for (
@@ -114,8 +114,8 @@ vector<int> TouchDetector::detectTouchedKeys(
 
 
         // ----------------------------------------------------
-        // Pour les touches noires :
-        // petite marge supplementaire pour la detection
+        // Für schwarze Tasten:
+        // kleiner zusätzlicher Rand für die Erkennung
         // ----------------------------------------------------
 
         if (key.isBlack)
@@ -132,7 +132,7 @@ vector<int> TouchDetector::detectTouchedKeys(
         }
 
 
-        // Limiter la zone aux dimensions de l'image
+        // Bereich auf die Bildabmessungen begrenzen
         zone &=
             Rect(
                 0,
@@ -157,7 +157,7 @@ vector<int> TouchDetector::detectTouchedKeys(
 
 
         // ====================================================
-        // ANALYSE DES PIXELS
+        // PIXELANALYSE
         // ====================================================
 
         for (
@@ -180,10 +180,10 @@ vector<int> TouchDetector::detectTouchedKeys(
             )
             {
                 // ============================================
-                // Touche blanche :
+                // Weiße Taste:
                 //
-                // ignorer les pixels appartenant
-                // aux touches noires
+                // Pixel ignorieren, die
+                // zu schwarzen Tasten gehören
                 // ============================================
 
                 if (!key.isBlack)
@@ -236,7 +236,7 @@ vector<int> TouchDetector::detectTouchedKeys(
                     );
 
 
-                // Depth invalide
+                // Ungültiger Tiefenwert
                 if (
                     currentValue == 0
                     ||
@@ -274,7 +274,7 @@ vector<int> TouchDetector::detectTouchedKeys(
 
 
         // ====================================================
-        // CALCUL DU POURCENTAGE
+        // BERECHNUNG DES ANTEILS
         // ========================================================
 
         if (validPixels == 0)
@@ -311,7 +311,7 @@ vector<int> TouchDetector::detectTouchedKeys(
 
 
     // ========================================================
-    // 2. PRIORITE AUX TOUCHES NOIRES
+    // 2. VORRANG FÜR SCHWARZE TASTEN
     // ========================================================
 
     for (
@@ -324,7 +324,7 @@ vector<int> TouchDetector::detectTouchedKeys(
 
 
         // ----------------------------------------------------
-        // Toute touche noire detectee est conservee
+        // Jede erkannte schwarze Taste bleibt erhalten
         // ----------------------------------------------------
 
         if (currentKey.isBlack)
@@ -342,7 +342,7 @@ vector<int> TouchDetector::detectTouchedKeys(
 
 
         // ----------------------------------------------------
-        // Chercher une touche noire detectee proche
+        // Eine nahe erkannte schwarze Taste suchen
         // ----------------------------------------------------
 
         for (
@@ -360,16 +360,16 @@ vector<int> TouchDetector::detectTouchedKeys(
             }
 
 
-            // Centre horizontal de la touche noire
+            // Horizontaler Mittelpunkt der schwarzen Taste
             const int blackCenterX =
                 blackKey.zone.x
                 +
                 blackKey.zone.width / 2;
 
 
-            // Si le centre de la touche noire se trouve
-            // horizontalement dans la touche blanche,
-            // on donne la priorite a la touche noire.
+            // Wenn sich der Mittelpunkt der schwarzen Taste
+            // horizontal innerhalb der weißen Taste befindet,
+            // hat die schwarze Taste Vorrang.
             if (
                 blackCenterX
                     >=
@@ -390,9 +390,9 @@ vector<int> TouchDetector::detectTouchedKeys(
 
 
             // ------------------------------------------------
-            // Comme une touche noire se trouve souvent entre
-            // deux touches blanches, on teste aussi
-            // l'intersection geometrie.
+            // Da eine schwarze Taste häufig zwischen
+            // zwei weißen Tasten liegt, wird auch
+            // die geometrische Überschneidung geprüft.
             // ------------------------------------------------
 
             Rect overlap =

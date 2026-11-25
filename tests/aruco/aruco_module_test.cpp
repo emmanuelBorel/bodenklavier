@@ -14,8 +14,8 @@ int main() {
     }
 
     std::cout
-        << "Module ArUco initialise correctement.\n"
-        << "Images requises : "
+        << "ArUco-Modul erfolgreich initialisiert.\n"
+        << "Benötigte Bilder: "
         << calibration.getRequiredFrames()
         << "\n";
 

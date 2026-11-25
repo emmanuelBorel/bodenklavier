@@ -12,7 +12,7 @@ int main() {
                        cv::FileStorage::READ);
 
     if (!fs.isOpened()) {
-        std::cerr << "Erreur : calibration RGB introuvable.\n";
+        std::cerr << "Fehler: RGB-Kalibrierung nicht gefunden.\n";
         return 1;
     }
 
@@ -25,7 +25,7 @@ int main() {
     fs.release();
 
     if (matCorners.size() != 4 || width <= 0 || height <= 0) {
-        std::cerr << "Calibration RGB invalide.\n";
+        std::cerr << "Ungültige RGB-Kalibrierung.\n";
         return 1;
     }
 
@@ -34,7 +34,7 @@ int main() {
     );
 
     if (image.empty()) {
-        std::cerr << "Image de reference introuvable.\n";
+        std::cerr << "Referenzbild nicht gefunden.\n";
         return 1;
     }
 
@@ -85,8 +85,8 @@ int main() {
 
     for (int id = 0; id < 4; ++id) {
         if (!found[id]) {
-            std::cerr << "Marqueur ID " << id
-                      << " non detecte.\n";
+            std::cerr << "Marker-ID " << id
+                      << " nicht erkannt.\n";
             return 1;
         }
     }
@@ -107,7 +107,7 @@ int main() {
     );
 
     if (!output.isOpened()) {
-        std::cerr << "Impossible de creer le YAML.\n";
+        std::cerr << "YAML-Datei konnte nicht erstellt werden.\n";
         return 1;
     }
 
@@ -121,7 +121,7 @@ int main() {
 
     output.release();
 
-    std::cout << "Correspondances ArUco sauvegardees.\n";
+    std::cout << "ArUco-Zuordnungen gespeichert.\n";
 
     for (int id = 0; id < 4; ++id) {
         std::cout << "ID " << id

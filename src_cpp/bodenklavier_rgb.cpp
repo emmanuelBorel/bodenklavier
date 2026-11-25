@@ -33,7 +33,7 @@
 #include <iomanip>
 #include <sstream>
 
-// Moteur audio commun avec le programme Astra Depth.
+// Gemeinsame Audio-Engine mit dem Astra-Depth-Programm.
 #include "AudioEngine.h"
 
 #include "NoteMapper.h"
@@ -46,7 +46,7 @@ const std::string calibrationDir = "config/calibration/";
 
     if (!fs.isOpened()) {
 
-        std::cerr << "Impossible de lire rgb_reference.yml\n";
+        std::cerr << "rgb_reference.yml konnte nicht gelesen werden\n";
 
         return 1;
 
@@ -72,7 +72,7 @@ int imageWidth = 0, imageHeight = 0, rectWidth = 0, rectHeight = 0;
 
         rectWidth <= 0 || rectHeight <= 0) {
 
-        std::cerr << "Calibration RGB invalide.\n";
+        std::cerr << "Ungültige RGB-Kalibrierung.\n";
 
         return 1;
 
@@ -94,7 +94,7 @@ const std::vector<cv::Point2f> rectCorners = {
 
     if (!arucoFile.isOpened()) {
 
-        std::cerr << "Impossible de lire rgb_aruco_points.yml\n";
+        std::cerr << "rgb_aruco_points.yml konnte nicht gelesen werden\n";
 
         return 1;
 
@@ -108,7 +108,7 @@ const std::vector<cv::Point2f> rectCorners = {
 
     if (arucoReference.size() != 4) {
 
-        std::cerr << "Reference ArUco invalide (4 centres requis).\n";
+        std::cerr << "Ungültige ArUco-Referenz (4 Mittelpunkte erforderlich).\n";
 
         return 1;
 
@@ -118,7 +118,7 @@ const std::vector<cv::Point2f> rectCorners = {
 
     if (!camera.isOpened()) {
 
-        std::cerr << "Webcam inaccessible.\n";
+        std::cerr << "Webcam nicht erreichbar.\n";
 
         return 1;
 
@@ -132,7 +132,7 @@ const std::vector<cv::Point2f> rectCorners = {
 
     camera.set(cv::CAP_PROP_FPS, 30);
 
-    camera.set(cv::CAP_PROP_BUFFERSIZE, 1); // Requete de buffer minimal (selon pilote V4L2)
+    camera.set(cv::CAP_PROP_BUFFERSIZE, 1); // Minimalen Puffer anfordern (abhängig vom V4L2-Treiber)
 
 auto dictionary = cv::aruco::getPredefinedDictionary(cv::aruco::DICT_4X4_50);
 
@@ -190,18 +190,18 @@ const std::vector<std::string> notes = {
 
 int loaded = 0;
 
-        // Suppression des 24 messages de chargement (AudioEngine).
+        // Die 24 Lademeldungen der AudioEngine unterdrücken.
         std::ostringstream suppressedAudioLogs;
         std::streambuf* originalOutput = std::cout.rdbuf(suppressedAudioLogs.rdbuf());
         for (const auto& note : notes)
             if (audio.loadSound(note, note + ".wav")) ++loaded;
         std::cout.rdbuf(originalOutput);
 
-        std::cout << "RGB10.9 : " << loaded << "/24 echantillons audio charges.\n";
+        std::cout << "RGB10.9 : " << loaded << "/24 Audio-Samples geladen.\n";
 
     } else {
 
-        std::cerr << "Audio indisponible : detection maintenue.\n";
+        std::cerr << "Audio nicht verfügbar: Erkennung bleibt aktiv.\n";
 
     }
 
@@ -209,30 +209,30 @@ int loaded = 0;
 
     std::vector<int> candidateFrames(keys.size(), 0);
 
-constexpr int kSwitchConfirmationFrames = 2; // RGB10.9: moins de retard, KeyStateManager garde sa confirmation
+constexpr int kSwitchConfirmationFrames = 2; // RGB10.9: weniger Verzögerung; KeyStateManager behält seine Bestätigung
 
 constexpr int kMinBlobArea = 90;
 
-    std::cout << "RGB10.9 - polyphonie par touche (2 notes max)\n"
+    std::cout << "RGB10.9 - Polyphonie pro Taste (maximal 2 Noten)\n"
 
-              << "C = tapis vide | H = filtre ombres ON/OFF | S = image ArUco | Q = quitter\n";
+              << "C = leere Matte | H = Schattenfilter AN/AUS | S = ArUco-Bild | Q = Beenden\n";
 
     while (true) {
 
         if (!camera.read(frame) || frame.empty()) {
 
-            std::cerr << "Erreur de lecture video.\n";
+            std::cerr << "Fehler beim Lesen des Videos.\n";
 
             break;
 
         }
 
-        // T5 : debut du traitement de l'image (capture camera exclue).
+        // T5: Beginn der Bildverarbeitung (ohne Kameraaufnahme).
         const auto processingStart = std::chrono::steady_clock::now();
 
         if (frame.cols != imageWidth || frame.rows != imageHeight) {
 
-            std::cerr << "Resolution incompatible avec la calibration.\n";
+            std::cerr << "Auflösung ist mit der Kalibrierung nicht kompatibel.\n";
 
             break;
 
@@ -387,7 +387,7 @@ int requiredCount = 0;
 
                 cv::getStructuringElement(cv::MORPH_ELLIPSE, {5, 5}));
 
-            // Supprime les petites composantes isolees (bruit / taches).
+            // Kleine isolierte Komponenten entfernen (Rauschen / Flecken).
             cv::Mat labels, stats, centroids;
 
 const int components = cv::connectedComponentsWithStats(
@@ -482,14 +482,14 @@ const double ratio = static_cast<double>(
 
             }
 
-            // RGB8.7: une touche noire suffisamment occupee est prioritaire.
-            // Les touches blanches sont beaucoup plus larges et peuvent capter
-            // des pixels du pied situe autour d'une touche noire.
+            // RGB8.7: Eine ausreichend belegte schwarze Taste hat Vorrang.
+            // Weiße Tasten sind deutlich breiter und können
+            // Fußpixel um eine schwarze Taste herum erfassen.
 const PianoKey* dominant = nullptr;
 
 double dominantRatio = 0.0;
 
-const double blackPriorityRatio = 0.18; // 18% de la zone noire
+const double blackPriorityRatio = 0.18; // 18 % der schwarzen Tastenfläche
 
 const double blackVsWhiteFactor = 0.60;
 
@@ -515,9 +515,9 @@ const double blackVsWhiteFactor = 0.60;
 
             }
 
-            // RGB10.9 : candidats independants par touche, comme la liste
-            // detectedKeys de la chaine Astra. Ne depend PAS du nombre de blobs :
-            // deux pieds peuvent appartenir a une meme composante RGB.
+            // RGB10.9: Unabhängige Kandidaten pro Taste, wie die Liste
+            // detectedKeys der Astra-Kette. Unabhängig von der Anzahl der Blobs:
+            // Zwei Füße können zur selben RGB-Komponente gehören.
 struct ScoredKey { int index; double ratio; int pixels; };
 
             std::vector<ScoredKey> scored;
@@ -534,7 +534,7 @@ const int pixels = cv::countNonZero(source(zone));
 
 const double ratio = double(pixels) / zone.area();
 
-                // Exiger une surface significative ET une proportion de zone.
+                // Eine ausreichende Fläche UND einen ausreichenden Flächenanteil verlangen.
 const int minPixels = keys[i].isBlack ? 90 : 160;
 
 const double minRatio = keys[i].isBlack ? 0.12 : 0.075;
@@ -553,8 +553,8 @@ const double minRatio = keys[i].isBlack ? 0.12 : 0.075;
 
                 });
 
-            // Maximum deux touches. Eviter qu'un seul pied, chevauchant deux
-            // touches voisines, ne soit interprete comme deux pieds.
+            // Höchstens zwei Tasten. Verhindern, dass ein Fuß auf zwei
+            // benachbarten Tasten als zwei Füße interpretiert wird.
 constexpr double kMinKeyCenterDistancePx = 105.0;
 
             std::vector<int> candidates;
@@ -593,8 +593,8 @@ const cv::Point2d otherCenter(other.x + other.width / 2.0,
 
             }
 
-            // Confirmation independante : un deuxieme appui ne remplace plus
-            // le premier. RELEASE est gere par KeyStateManager.
+            // Unabhängige Bestätigung: Ein zweiter Tastendruck ersetzt
+            // den ersten nicht mehr. KeyStateManager verarbeitet RELEASE.
             std::vector<int> stableCandidates;
 
             for (size_t i = 0; i < keys.size(); ++i) {
@@ -615,7 +615,7 @@ const bool seen = std::find(candidates.begin(), candidates.end(),
 
             }
 
-            // Meme pipeline qu'Astra : liste -> resolution -> etats -> audio.
+            // Gleiche Verarbeitungskette wie bei Astra: Liste -> Auflösung -> Zustände -> Audio.
 const auto resolved = conflictResolver.resolve(stableCandidates, keys);
 
 const auto events = stateManager.update(resolved);
@@ -630,15 +630,15 @@ const auto events = stateManager.update(resolved);
 
                     active[event.keyIndex] = true;
 
-                    // T5 : mesure jusqu'a l'appel audio, sans mesurer
-                    // le delai physique pied->son ni le temps de capture.
+                    // T5: Messung bis zum Audioaufruf, ohne
+                    // die physische Verzögerung Fuß->Ton und die Aufnahmezeit.
                     const auto beforeAudio = std::chrono::steady_clock::now();
                     const double processingMs =
                         std::chrono::duration<double, std::milli>(
                             beforeAudio - processingStart).count();
                     if (audioReady) audio.play(noteMapper.toMusicalNote(event.note));
                     std::cout << "RGB10.9 PRESS " << event.note
-                              << " | T5 traitement=" << std::fixed
+                              << " | T5 Verarbeitung=" << std::fixed
                               << std::setprecision(2) << processingMs << " ms\n";
 
                 } else if (event.type == KeyEventType::RELEASE) {
@@ -731,7 +731,7 @@ const int key = cv::waitKey(1) & 0xFF;
 
             std::fill(candidateFrames.begin(), candidateFrames.end(), 0);
 
-            std::cout << "Reference RGB capturee.\n";
+            std::cout << "RGB-Referenz aufgenommen.\n";
 
         }
 
@@ -739,9 +739,9 @@ const int key = cv::waitKey(1) & 0xFF;
 
 const bool saved = cv::imwrite(calibrationDir + "rgb_aruco_reference.png", frame);
 
-            std::cout << (saved ? "Image de reference ArUco sauvegardee.\n"
+            std::cout << (saved ? "ArUco-Referenzbild gespeichert.\n"
 
-                                : "Erreur de sauvegarde de l'image.\n");
+                                : "Fehler beim Speichern des Bildes.\n");
 
         }
 

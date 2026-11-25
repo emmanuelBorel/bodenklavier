@@ -34,7 +34,7 @@ int main() {
     cv::VideoCapture camera(0, cv::CAP_V4L2);
 
     if (!camera.isOpened()) {
-        std::cerr << "Impossible d'ouvrir la webcam." << std::endl;
+        std::cerr << "Webcam konnte nicht geöffnet werden." << std::endl;
         return 1;
     }
 
@@ -46,7 +46,7 @@ int main() {
     cv::Mat frame;
 
     if (!camera.read(frame) || frame.empty()) {
-        std::cerr << "Impossible de capturer une image." << std::endl;
+        std::cerr << "Bild konnte nicht aufgenommen werden." << std::endl;
         return 1;
     }
 
@@ -55,12 +55,12 @@ int main() {
     cv::namedWindow("Calibration RGB");
     cv::setMouseCallback("Calibration RGB", onMouse);
 
-    std::cout << "Clique sur les 4 coins du tapis :\n";
-    std::cout << "0 : haut gauche\n";
-    std::cout << "1 : haut droite\n";
-    std::cout << "2 : bas droite\n";
-    std::cout << "3 : bas gauche\n";
-    std::cout << "S : sauvegarder, R : recommencer, Q : quitter\n";
+    std::cout << "Die 4 Ecken der Matte anklicken:\n";
+    std::cout << "0 : oben links\n";
+    std::cout << "1 : oben rechts\n";
+    std::cout << "2 : unten rechts\n";
+    std::cout << "3 : unten links\n";
+    std::cout << "S : Speichern, R : Zurücksetzen, Q : Beenden\n";
 
     while (true) {
         cv::imshow("Calibration RGB", displayedFrame);
@@ -74,12 +74,12 @@ int main() {
         if (key == 'r') {
             selectedPoints.clear();
             displayedFrame = frame.clone();
-            std::cout << "Selection reinitialisee.\n";
+            std::cout << "Auswahl zurückgesetzt.\n";
         }
 
         if (key == 's') {
             if (selectedPoints.size() != 4) {
-                std::cout << "Selectionne les 4 coins.\n";
+                std::cout << "Die 4 Ecken auswählen.\n";
                 continue;
             }
 
@@ -89,7 +89,7 @@ int main() {
             );
 
             if (!fs.isOpened()) {
-                std::cerr << "Erreur de sauvegarde YAML.\n";
+                std::cerr << "Fehler beim Speichern der YAML-Datei.\n";
                 continue;
             }
 
@@ -101,7 +101,7 @@ int main() {
 
             fs.release();
 
-            std::cout << "Calibration RGB sauvegardee.\n";
+            std::cout << "RGB-Kalibrierung gespeichert.\n";
             break;
         }
     }

@@ -51,7 +51,7 @@ bool AudioEngine::initialize(
     )
     {
         cerr
-            << "Erreur SDL Audio : "
+            << "SDL-Audiofehler : "
             << SDL_GetError()
             << endl;
 
@@ -69,7 +69,7 @@ bool AudioEngine::initialize(
     )
     {
         cerr
-            << "Erreur SDL_mixer : "
+            << "SDL_mixer-Fehler : "
             << Mix_GetError()
             << endl;
 
@@ -77,8 +77,8 @@ bool AudioEngine::initialize(
     }
 
 
-    // Plusieurs notes peuvent etre jouees
-    // simultanement.
+    // Mehrere Noten können
+    // gleichzeitig gespielt werden.
     Mix_AllocateChannels(32);
 
 
@@ -86,7 +86,7 @@ bool AudioEngine::initialize(
 
 
     cout
-        << "AudioEngine initialise."
+        << "AudioEngine initialisiert."
         << endl;
 
 
@@ -120,7 +120,7 @@ bool AudioEngine::loadSound(
     if (sound == nullptr)
     {
         cerr
-            << "Impossible de charger "
+            << "Laden fehlgeschlagen: "
             << note
             << " : "
             << fullPath
@@ -139,7 +139,7 @@ bool AudioEngine::loadSound(
 
 
     cout
-        << "Son charge : "
+        << "Klang geladen: "
         << note
         << " -> "
         << fullPath
@@ -167,7 +167,7 @@ void AudioEngine::play(
     if (it == sounds.end())
     {
         cerr
-            << "Aucun son pour la note : "
+            << "Kein Klang für die Note: "
             << note
             << endl;
 
@@ -186,7 +186,7 @@ void AudioEngine::play(
     if (channel == -1)
     {
         cerr
-            << "Erreur lecture "
+            << "Fehler bei der Wiedergabe: "
             << note
             << " : "
             << Mix_GetError()

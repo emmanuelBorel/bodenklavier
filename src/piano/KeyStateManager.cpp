@@ -40,7 +40,7 @@ vector<KeyEvent> KeyStateManager::update(
 
 
     // ========================================================
-    // 1. Construire l'etat brut de cette frame
+    // 1. Rohzustand dieses Bildes erstellen
     // ========================================================
 
     vector<bool> currentDetection(
@@ -70,7 +70,7 @@ vector<KeyEvent> KeyStateManager::update(
 
 
     // ========================================================
-    // 2. Analyser chaque touche
+    // 2. Jede Taste auswerten
     // ========================================================
 
     for (
@@ -80,7 +80,7 @@ vector<KeyEvent> KeyStateManager::update(
     )
     {
         // ====================================================
-        // TOUCHE DETECTEE DANS LA FRAME ACTUELLE
+        // TASTE IM AKTUELLEN BILD ERKANNT
         // ====================================================
 
         if (currentDetection[i])
@@ -91,14 +91,14 @@ vector<KeyEvent> KeyStateManager::update(
 
 
             // ------------------------------------------------
-            // La touche n'etait pas encore consideree
-            // comme pressee.
+            // Die Taste galt bisher
+            // nicht als gedrückt.
             // ------------------------------------------------
 
             if (!stableState[i])
             {
-                // Il faut plusieurs frames consecutives
-                // avant de confirmer PRESS.
+                // Es sind mehrere aufeinanderfolgende Bilder nötig,
+                // bevor PRESS bestätigt wird.
 
                 if (
                     detectedFrames[i]
@@ -127,15 +127,15 @@ vector<KeyEvent> KeyStateManager::update(
                     );
 
 
-                    // Eviter que le compteur continue
-                    // inutilement a augmenter.
+                    // Verhindern, dass der Zähler
+                    // unnötig weiter ansteigt.
                     detectedFrames[i] =
                         pressConfirmationFrames;
                 }
             }
 
             // ------------------------------------------------
-            // La touche est deja officiellement pressee.
+            // Die Taste gilt bereits als gedrückt.
             // ------------------------------------------------
 
             else
@@ -164,7 +164,7 @@ vector<KeyEvent> KeyStateManager::update(
 
 
         // ====================================================
-        // TOUCHE ABSENTE DE LA FRAME ACTUELLE
+        // TASTE IM AKTUELLEN BILD NICHT ERKANNT
         // ====================================================
 
         else
@@ -175,8 +175,8 @@ vector<KeyEvent> KeyStateManager::update(
 
 
             // ------------------------------------------------
-            // Si elle etait officiellement pressee,
-            // ne pas faire RELEASE immediatement.
+            // Falls sie als gedrückt galt,
+            // RELEASE nicht sofort auslösen.
             // ------------------------------------------------
 
             if (stableState[i])
@@ -213,12 +213,12 @@ vector<KeyEvent> KeyStateManager::update(
             }
 
             // ------------------------------------------------
-            // Elle etait deja relachee.
+            // Sie war bereits losgelassen.
             // ------------------------------------------------
 
             else
             {
-                // Eviter une croissance infinie du compteur.
+                // Unbegrenztes Anwachsen des Zählers vermeiden.
                 if (
                     missingFrames[i]
                     >

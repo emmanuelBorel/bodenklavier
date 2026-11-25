@@ -16,11 +16,11 @@
 using namespace openni;
 namespace fs = std::filesystem;
 // ============================================================
-// CONFIGURATION DE L'EXPERIENCE
+// VERSUCHSKONFIGURATION
 // ============================================================
 const int NUMBER_OF_FRAMES = 30;
-// Seuil uniquement descriptif.
-// Ce n'est PAS encore notre seuil de contact.
+// Schwellenwert nur zur Beschreibung.
+// Dies ist noch KEIN Kontaktschwellenwert.
 const int CHANGE_THRESHOLD_MM = 30;
 const int MAX_TRIALS = 10;
 std::string OUTPUT_DIR =
@@ -30,18 +30,18 @@ std::string ROI_OUTPUT_DIR =
 std::string CSV_FILE =
     "evaluation/bodenkontakt/session_01/measurements.csv";
 
-// Chaque nouvelle installation correspond a une session distincte.
-// Usage : sans argument = nouvelle session ; --resume session_XX = reprise.
+// Jeder neue Aufbau entspricht einer eigenen Sitzung.
+// Aufruf: ohne Argument = neue Sitzung; --resume session_XX = fortsetzen.
 std::string chooseSession(int argc, char** argv) {
     const fs::path root("evaluation/bodenkontakt");
     fs::create_directories(root);
     if (argc == 3 && std::string(argv[1]) == "--resume") {
         std::string name(argv[2]);
         if (name.find("session_") != 0 || name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_") != std::string::npos)
-            throw std::runtime_error("Nom de session invalide");
+            throw std::runtime_error("Ungültiger Sitzungsname");
         fs::path path = root / name;
         if (!fs::is_directory(path) || !fs::exists(path / "session_config.yml") || !fs::exists(path / "reference_depth.png"))
-            throw std::runtime_error("Session non reprenable (configuration ou reference absente)");
+            throw std::runtime_error("Sitzung kann nicht fortgesetzt werden (Konfiguration oder Referenz fehlt)");
         return path.string();
     }
     if (argc != 1) throw std::runtime_error("Usage : bodenkontakt_experiment [--resume session_XX]");
@@ -59,7 +59,7 @@ std::string referencePath() { return OUTPUT_DIR + "/reference_depth.png"; }
 
 void saveConfig(const cv::Rect& roi, const cv::Size& rgb, const cv::Size& depth) {
     cv::FileStorage file(configPath(), cv::FileStorage::WRITE);
-    if (!file.isOpened()) throw std::runtime_error("Impossible d'ecrire la configuration");
+    if (!file.isOpened()) throw std::runtime_error("Konfiguration konnte nicht geschrieben werden");
     file << "number_of_frames" << NUMBER_OF_FRAMES;
     file << "change_threshold_mm" << CHANGE_THRESHOLD_MM;
     file << "max_trials" << MAX_TRIALS;
@@ -88,7 +88,7 @@ bool loadConfig(cv::Rect& roi, const cv::Size& rgb, const cv::Size& depth) {
 }
 
 // ============================================================
-// ETATS EXPERIMENTAUX
+// VERSUCHSZUSTÄNDE
 // ============================================================
 const std::vector<std::string> STATES = {
     "EMPTY",
@@ -98,7 +98,7 @@ const std::vector<std::string> STATES = {
     "CONTACT"
 };
 // ============================================================
-// VARIABLES ROI
+// ROI-VARIABLEN
 // ============================================================
 cv::Rect selectedColorROI;
 bool roiSelected = false;
@@ -106,7 +106,7 @@ cv::Point dragStart;
 bool dragging = false;
 bool roiLocked = false;
 // ============================================================
-// STRUCTURE MESURE
+// MESSDATENSTRUKTUR
 // ============================================================
 struct Measurement {
 int validPixels = 0;
@@ -125,7 +125,7 @@ double minDifference = 0.0;
 double maxDifference = 0.0;
 };
 // ============================================================
-// OUTILS STATISTIQUES
+// STATISTISCHE HILFSFUNKTIONEN
 // ============================================================
 double percentile(std::vector<double> values, double p)
 {
@@ -152,7 +152,7 @@ double mean(const std::vector<double>& values)
     ) / static_cast<double>(values.size());
 }
 // ============================================================
-// SOURIS : SELECTION RECTANGULAIRE DE LA ROI
+// MAUS: RECHTECKIGE ROI-AUSWAHL
 // ============================================================
 void mouseCallback(int event, int x, int y, int, void*)
 {
@@ -197,7 +197,7 @@ int y2 = std::max(dragStart.y, y);
         {
             roiSelected = true;
             std::cout
-                << "\nROI RGB selectionnee : "
+                << "\nRGB-ROI ausgewählt: "
                 << "x=" << selectedColorROI.x
                 << ", y=" << selectedColorROI.y
                 << ", w=" << selectedColorROI.width
@@ -208,13 +208,13 @@ int y2 = std::max(dragStart.y, y);
         {
             roiSelected = false;
             std::cout
-                << "\nROI trop petite. "
-                << "Selectionne une zone plus grande.\n";
+                << "\nROI zu klein. "
+                << "Einen größeren Bereich auswählen.\n";
         }
     }
 }
 // ============================================================
-// LECTURE DEPTH
+// TIEFENBILD EINLESEN
 // ============================================================
 bool readDepthFrame(VideoStream& depthStream, cv::Mat& depth)
 {
@@ -233,7 +233,7 @@ bool readDepthFrame(VideoStream& depthStream, cv::Mat& depth)
     return true;
 }
 // ============================================================
-// LECTURE RGB
+// RGB-BILD EINLESEN
 // ============================================================
 bool readColorFrame(VideoStream& colorStream, cv::Mat& bgr)
 {
@@ -256,7 +256,7 @@ bool readColorFrame(VideoStream& colorStream, cv::Mat& bgr)
     return true;
 }
 // ============================================================
-// MOYENNE DE 30 FRAMES DEPTH
+// MITTELWERT AUS 30 TIEFENBILDERN
 // ============================================================
 cv::Mat captureAverageDepth(VideoStream& depthStream)
 {
@@ -317,7 +317,7 @@ int n = count.at<int>(y, x);
     return average;
 }
 // ============================================================
-// CONVERSION ROI RGB -> DEPTH
+// ROI-UMRECHNUNG RGB -> TIEFE
 // ============================================================
 cv::Rect convertColorROIToDepth(
 const cv::Rect& colorROI,
@@ -361,7 +361,7 @@ int height =
     return result & imageBounds;
 }
 // ============================================================
-// CALCUL MESURE
+// MESSWERTBERECHNUNG
 // ============================================================
 Measurement calculateMeasurement(
 const cv::Mat& referenceDepth,
@@ -526,7 +526,7 @@ const std::string& state,
 const Measurement& m)
 {
     std::ofstream file(CSV_FILE, std::ios::app);
-    if (!file) throw std::runtime_error("Impossible d'ouvrir CSV en ecriture");
+    if (!file) throw std::runtime_error("CSV-Datei konnte nicht zum Schreiben geöffnet werden");
     file
         << trial << ","
         << state << ","
@@ -549,7 +549,7 @@ const Measurement& m)
 void loadTrialCounters(
     std::map<std::string, int>& trialCounters)
 {
-    // Initialisation à zéro
+    // Initialisierung mit null
     for (const auto& state : STATES)
     {
         trialCounters[state] = 0;
@@ -557,21 +557,21 @@ void loadTrialCounters(
     if (!fs::exists(CSV_FILE))
     {
         std::cout
-            << "\nAucun CSV existant : "
-            << "nouvelle campagne.\n";
+            << "\nKeine CSV-Datei vorhanden: "
+            << "neue Messreihe.\n";
         return;
     }
     std::ifstream file(CSV_FILE);
     if (!file.is_open())
     {
         std::cerr
-            << "\nImpossible de lire : "
+            << "\nLesen fehlgeschlagen: "
             << CSV_FILE
             << "\n";
         return;
     }
     std::string line;
-    // Ignorer l'en-tête
+    // Kopfzeile überspringen
     std::getline(file, line);
     while (std::getline(file, line))
     {
@@ -580,16 +580,16 @@ void loadTrialCounters(
         std::stringstream ss(line);
         std::string trialString;
         std::string state;
-        // Colonne 1 = trial
+        // Spalte 1 = trial
         std::getline(ss, trialString, ',');
-        // Colonne 2 = state
+        // Spalte 2 = state
         std::getline(ss, state, ',');
         if (trialString.empty() || state.empty())
             continue;
         try
         {
 int trial = std::stoi(trialString);
-            // On ne considère que les états connus
+            // Nur bekannte Zustände berücksichtigen
             if (trialCounters.find(state)
                 != trialCounters.end())
             {
@@ -603,14 +603,14 @@ int trial = std::stoi(trialString);
         catch (...)
         {
             std::cerr
-                << "Ligne CSV ignoree : "
+                << "CSV-Zeile übersprungen: "
                 << line
                 << "\n";
         }
     }
     std::cout
         << "\n====================================\n"
-        << "REPRISE DE LA CAMPAGNE\n"
+        << "FORTSETZUNG DER MESSREIHE\n"
         << "====================================\n";
     for (const auto& state : STATES)
     {
@@ -628,7 +628,7 @@ int trial = std::stoi(trialString);
         << "====================================\n";
 }
 // ============================================================
-// NOM IMAGE
+// BILDNAME
 // ============================================================
 std::string makeImageFilename(
 int trial,
@@ -647,7 +647,7 @@ const std::string& state)
     return name.str();
 }
 // ============================================================
-// AFFICHAGE RESULTAT
+// ERGEBNISANZEIGE
 // ============================================================
 void printMeasurement(
 int trial,
@@ -663,21 +663,21 @@ const Measurement& m)
         << MAX_TRIALS
         << "\n";
     std::cout
-        << "ETAT  : "
+        << "ZUSTAND: "
         << state
         << "\n";
     std::cout
         << "====================================\n";
     std::cout
-        << "Pixels valides      : "
+        << "Gültige Pixel       : "
         << m.validPixels
         << "\n";
     std::cout
-        << "Pixels modifies     : "
+        << "Veränderte Pixel    : "
         << m.changedPixels
         << "\n";
     std::cout
-        << "Ratio modifie       : "
+        << "Veränderter Anteil  : "
         << std::fixed
         << std::setprecision(3)
         << m.changedRatio * 100.0
@@ -733,7 +733,7 @@ int main(int argc, char** argv)
     if (rc != STATUS_OK)
     {
         std::cerr
-            << "Erreur OpenNI : "
+            << "OpenNI-Fehler : "
             << OpenNI::getExtendedError()
             << "\n";
         return 1;
@@ -743,7 +743,7 @@ int main(int argc, char** argv)
     if (rc != STATUS_OK)
     {
         std::cerr
-            << "Impossible d'ouvrir Astra.\n"
+            << "Astra konnte nicht geöffnet werden.\n"
             << OpenNI::getExtendedError()
             << "\n";
         OpenNI::shutdown();
@@ -761,7 +761,7 @@ int main(int argc, char** argv)
     if (rc != STATUS_OK)
     {
         std::cerr
-            << "Impossible de creer DepthStream.\n";
+            << "Tiefenstream konnte nicht erstellt werden.\n";
         device.close();
         OpenNI::shutdown();
         return 1;
@@ -770,7 +770,7 @@ int main(int argc, char** argv)
     if (rc != STATUS_OK)
     {
         std::cerr
-            << "Impossible de demarrer DepthStream.\n";
+            << "Tiefenstream konnte nicht gestartet werden.\n";
         depthStream.destroy();
         device.close();
         OpenNI::shutdown();
@@ -786,7 +786,7 @@ int main(int argc, char** argv)
     if (rc != STATUS_OK)
     {
         std::cerr
-            << "Impossible de creer ColorStream.\n";
+            << "Farbstrom konnte nicht erstellt werden.\n";
         depthStream.stop();
         depthStream.destroy();
         device.close();
@@ -797,7 +797,7 @@ int main(int argc, char** argv)
     if (rc != STATUS_OK)
     {
         std::cerr
-            << "Impossible de demarrer ColorStream.\n";
+            << "Farbstrom konnte nicht gestartet werden.\n";
         colorStream.destroy();
         depthStream.stop();
         depthStream.destroy();
@@ -822,19 +822,19 @@ int main(int argc, char** argv)
         else
         {
             std::cout
-                << "Registration Depth -> Color : ECHEC\n";
+                << "Registrierung Tiefe -> Farbe: FEHLGESCHLAGEN\n";
         }
     }
     else
     {
         std::cout
-            << "Registration non supportee.\n";
+            << "Registrierung nicht unterstützt.\n";
     }
     // --------------------------------------------------------
     // STABILISATION
     // --------------------------------------------------------
     std::cout
-        << "\nStabilisation de la camera...\n";
+        << "\nKamera wird stabilisiert...\n";
     for (int i = 0; i < 30; ++i)
     {
         cv::Mat tempDepth;
@@ -870,34 +870,34 @@ int main(int argc, char** argv)
         cv::Mat probeDepth, probeColor;
         if (!readDepthFrame(depthStream, probeDepth) || !readColorFrame(colorStream, probeColor)
             || !loadConfig(selectedColorROI, probeColor.size(), probeDepth.size())) {
-            std::cerr << "Configuration incompatible avec la camera actuelle.\n";
+            std::cerr << "Konfiguration ist mit der aktuellen Kamera nicht kompatibel.\n";
             return 1;
         }
         referenceDepth = cv::imread(referencePath(), cv::IMREAD_UNCHANGED);
         if (referenceDepth.empty() || referenceDepth.type() != CV_16UC1 || referenceDepth.size() != probeDepth.size()) {
-            std::cerr << "Reference Depth invalide.\n";
+            std::cerr << "Ungültige Tiefenreferenz.\n";
             return 1;
         }
         roiSelected = true;
-        std::cout << "Reference et ROI restaurees. Ne pas deplacer camera ou tapis.\n";
+        std::cout << "Referenz und ROI wiederhergestellt. Kamera und Matte nicht verschieben.\n";
     }
     bool sessionLocked = resuming;
     roiLocked = resuming;
     int pendingState = -1;
     std::cout
         << "\n====================================\n"
-        << "BODENKONTAKT - CAMPAGNE PRINCIPALE\n"
+        << "BODENKONTAKT - HAUPTMESSREIHE\n"
         << "====================================\n"
-        << "Souris : dessiner ROI sur RGB\n"
-        << "R      : reference tapis vide (avant premiere mesure)\n"
-        << "C      : confirmer la mesure choisie\n"
-        << "X      : annuler la mesure choisie\n"
+        << "Maus: ROI im RGB-Bild zeichnen\n"
+        << "R      : Referenz der leeren Matte (vor der ersten Messung)\n"
+        << "C      : ausgewählte Messung bestätigen\n"
+        << "X      : ausgewählte Messung abbrechen\n"
         << "1      : EMPTY\n"
         << "2      : HOVER_200MM\n"
         << "3      : HOVER_100MM\n"
         << "4      : HOVER_50MM\n"
         << "5      : CONTACT\n"
-        << "Q      : quitter\n"
+        << "Q      : Beenden\n"
         << "====================================\n";
 bool running = true;
     while (running)
@@ -998,7 +998,7 @@ double maxValue = 0.0;
 int key =
             cv::waitKey(1) & 0xFF;
         // ----------------------------------------------------
-        // QUITTER
+        // BEENDEN
         // ----------------------------------------------------
         if (key == 'q' || key == 'Q')
         {
@@ -1010,52 +1010,52 @@ int key =
         // ----------------------------------------------------
         if (key == 'x' || key == 'X') {
             pendingState = -1;
-            std::cout << "\nCapture annulee.\n";
+            std::cout << "\nAufnahme abgebrochen.\n";
             continue;
         }
 
         if (key == 'r' || key == 'R')
         {
             if (sessionLocked) {
-                std::cout << "\nReference verrouillee. Nouvelle installation = nouvelle session.\n";
+                std::cout << "\nReferenz gesperrt. Neuer Aufbau = neue Sitzung.\n";
                 continue;
             }
             if (!roiSelected)
             {
                 std::cout
-                    << "\nSelectionne d'abord une ROI.\n";
+                    << "\nZuerst eine ROI auswählen.\n";
                 continue;
             }
             std::cout
-                << "\nCapture reference...\n"
-                << "Le tapis doit etre vide.\n";
+                << "\nReferenzaufnahme...\n"
+                << "Die Matte muss leer sein.\n";
             referenceDepth =
                 captureAverageDepth(
                     depthStream
                 );
             if (referenceDepth.empty() || referenceDepth.type() != CV_16UC1
                 || !cv::imwrite(referencePath(), referenceDepth)) {
-                std::cerr << "Echec sauvegarde reference Depth.\n";
+                std::cerr << "Tiefenreferenz konnte nicht gespeichert werden.\n";
                 referenceDepth.release();
                 continue;
             }
             saveConfig(selectedColorROI, color.size(), referenceDepth.size());
             sessionLocked = true;
             roiLocked = true;
-            std::cout << "Reference 16 bits et ROI sauvegardees.\n";
+            std::cout << "16-Bit-Referenz und ROI gespeichert.\n";
             std::cout
-                << "Reference enregistree sur "
+                << "Referenz aufgenommen über "
                 << NUMBER_OF_FRAMES
-                << " frames.\n";
+                << " Bilder.\n";
             continue;
         }
         // ----------------------------------------------------
-        // MESURE 1..5
+        // MESSUNG 1..5
         // ----------------------------------------------------
         if (key >= '1' && key <= '5') {
             pendingState = key - '1';
-            std::cout << "\nEtat selectionne : " << STATES[pendingState]
-                      << " ; appuyer sur C pour confirmer, X pour annuler.\n";
+            std::cout << "\nZustand ausgewählt: " << STATES[pendingState]
+                      << " ; C zum Bestätigen, X zum Abbrechen drücken.\n";
             continue;
         }
 
@@ -1066,14 +1066,14 @@ int key =
             if (!roiSelected)
             {
                 std::cout
-                    << "\nErreur : ROI non selectionnee.\n";
+                    << "\nFehler: Keine ROI ausgewählt.\n";
                 continue;
             }
             if (referenceDepth.empty())
             {
                 std::cout
-                    << "\nErreur : capture d'abord "
-                    << "la reference avec R.\n";
+                    << "\nFehler: Zuerst "
+                    << "die Referenz mit R aufnehmen.\n";
                 continue;
             }
 int stateIndex = requestedState;
@@ -1084,19 +1084,19 @@ int stateIndex = requestedState;
                 std::cout
                     << "\n"
                     << state
-                    << " possede deja "
+                    << " hat bereits "
                     << MAX_TRIALS
-                    << " mesures.\n";
+                    << " Messungen.\n";
                 continue;
             }
 int trial = trialCounters[state] + 1;
             std::string imageFilename = makeImageFilename(trial, state);
             if (fs::exists(imageFilename)) {
-                std::cerr << "Image existante : " << imageFilename << ". Capture annulee.\n";
+                std::cerr << "Bild bereits vorhanden: " << imageFilename << ". Aufnahme abgebrochen.\n";
                 continue;
             }
             std::cout
-                << "\nCapture : "
+                << "\nAufnahme: "
                 << state
                 << " | Trial "
                 << trial
@@ -1127,7 +1127,7 @@ int trial = trialCounters[state] + 1;
                 measurement
             );
             // ------------------------------------------------
-            // SAUVEGARDE CARTE DE DIFFERENCE ROI
+            // ROI-DIFFERENZBILD SPEICHERN
             // ------------------------------------------------
             cv::Mat croppedDifference =
                 differenceImage(
@@ -1149,7 +1149,7 @@ int trial = trialCounters[state] + 1;
                 cv::COLORMAP_JET
             );
             if (!cv::imwrite(imageFilename, coloredDifference)) {
-                std::cerr << "Echec sauvegarde image. Capture non comptabilisee.\n";
+                std::cerr << "Bild konnte nicht gespeichert werden. Aufnahme nicht gezählt.\n";
                 continue;
             }
             appendCSV(trial, state, measurement);
@@ -1159,7 +1159,7 @@ int trial = trialCounters[state] + 1;
                 << CSV_FILE
                 << "\n";
             std::cout
-                << "Image : "
+                << "Bild: "
                 << imageFilename
                 << "\n";
         }
@@ -1175,6 +1175,6 @@ int trial = trialCounters[state] + 1;
     OpenNI::shutdown();
     cv::destroyAllWindows();
     std::cout
-        << "\nExperiment termine.\n";
+        << "\nExperiment abgeschlossen.\n";
     return 0;
 }

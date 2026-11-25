@@ -43,11 +43,11 @@ bool isFinite(const cv::Point2f& p) {
 int main() {
     using namespace openni;
 
-    // 1. Charger la calibration enregistree
+    // 1. Gespeicherte Kalibrierung laden
     cv::FileStorage fs(CONFIG_PATH, cv::FileStorage::READ);
 
     if (!fs.isOpened()) {
-        std::cerr << "Impossible de lire : "
+        std::cerr << "Lesen fehlgeschlagen: "
                   << CONFIG_PATH << "\n";
         return 1;
     }
@@ -71,11 +71,11 @@ int main() {
     fs.release();
 
     if (references.size() != 4) {
-        std::cerr << "Reference incomplete.\n";
+        std::cerr << "Referenz unvollständig.\n";
         return 1;
     }
 
-    std::cout << "Reference ArUco chargee :\n";
+    std::cout << "ArUco-Referenz geladen:\n";
 
     for (const auto& [id, point] : references) {
         std::cout << "ID " << id
@@ -83,16 +83,16 @@ int main() {
                   << ", " << point.y << ")\n";
     }
 
-    // 2. Initialiser Astra
+    // 2. Astra initialisieren
     if (OpenNI::initialize() != STATUS_OK) {
-        std::cerr << "Erreur OpenNI\n";
+        std::cerr << "OpenNI-Fehler\n";
         return 1;
     }
 
     Device device;
 
     if (device.open(ANY_DEVICE) != STATUS_OK) {
-        std::cerr << "Camera introuvable\n";
+        std::cerr << "Kamera nicht gefunden\n";
         OpenNI::shutdown();
         return 1;
     }
@@ -101,7 +101,7 @@ int main() {
 
     if (colorStream.create(device, SENSOR_COLOR) != STATUS_OK ||
         colorStream.start() != STATUS_OK) {
-        std::cerr << "Erreur RGB\n";
+        std::cerr << "RGB-Fehler\n";
         colorStream.destroy();
         device.close();
         OpenNI::shutdown();
@@ -116,8 +116,8 @@ int main() {
     cv::aruco::ArucoDetector detector(dictionary);
 
     std::cout
-        << "\nQ : quitter\n"
-        << "S : sauvegarder une capture de verification\n";
+        << "\nQ : Beenden\n"
+        << "S : Kontrollaufnahme speichern\n";
 
     while (true) {
         VideoFrameRef frame;
@@ -138,7 +138,7 @@ int main() {
         cv::Mat bgr;
         cv::cvtColor(rgb, bgr, cv::COLOR_RGB2BGR);
 
-        // Meme traitement que dans aruco_calibration.cpp
+        // Gleiche Verarbeitung wie in aruco_calibration.cpp
         cv::Mat flipped;
         cv::flip(bgr, flipped, 1);
 
@@ -147,7 +147,7 @@ int main() {
 
         detector.detectMarkers(flipped, corners, ids);
 
-        // Revenir aux coordonnees RGB originales
+        // Zu den ursprünglichen RGB-Koordinaten zurückkehren
         const float width = static_cast<float>(bgr.cols);
 
         for (auto& marker : corners) {
@@ -166,9 +166,9 @@ int main() {
 
         cv::Mat display = bgr.clone();
 
-        // Ordre physique :
-        // arriere gauche, arriere droit,
-        // avant droit, avant gauche
+        // Physische Reihenfolge:
+        // hinten links, hinten rechts,
+        // vorne rechts, vorne links
         const std::array<int, 4> orderedIds = {
             0, 1, 2, 3
         };
@@ -176,7 +176,7 @@ int main() {
         std::vector<cv::Point2f> matCorners;
         bool complete = true;
 
-        // 3. Reconstituer les coins du tapis
+        // 3. Ecken der Matte rekonstruieren
         for (int id : orderedIds) {
             auto it = detected.find(id);
 
@@ -187,8 +187,8 @@ int main() {
 
             const auto& pts = it->second;
 
-            // Meme convention locale que lors
-            // de l'enregistrement de la reference.
+            // Gleiche lokale Konvention wie beim
+            // Speichern der Referenz.
             std::vector<cv::Point2f> local = {
                 {0, 0},
                 {1, 0},
@@ -234,7 +234,7 @@ int main() {
             );
         }
 
-        // 4. Dessiner le contour et rectifier
+        // 4. Umriss zeichnen und entzerren
         if (complete && matCorners.size() == 4) {
             for (int i = 0; i < 4; ++i) {
                 cv::line(
@@ -285,7 +285,7 @@ int main() {
                 cv::Size(OUTPUT_WIDTH, OUTPUT_HEIGHT)
             );
 
-            cv::imshow("Tapis rectifie", rectified);
+            cv::imshow("Entzerrte Matte", rectified);
         }
 
         cv::putText(
@@ -301,7 +301,7 @@ int main() {
             2
         );
 
-        cv::imshow("Calibration automatique", display);
+        cv::imshow("Automatische Kalibrierung", display);
 
         int key = cv::waitKey(1);
 
@@ -315,7 +315,7 @@ int main() {
                 display
             );
 
-            std::cout << "Capture enregistree.\n";
+            std::cout << "Aufnahme gespeichert.\n";
         }
     }
 

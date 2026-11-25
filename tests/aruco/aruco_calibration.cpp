@@ -14,12 +14,12 @@ namespace {
 constexpr int OUTPUT_WIDTH = 1275;
 constexpr int OUTPUT_HEIGHT = 400;
 
-// Ordre des coins dans le repère RGB original :
-// arrière gauche, arrière droit, avant droit, avant gauche.
+// Reihenfolge der Ecken im ursprünglichen RGB-Koordinatensystem:
+// arrière gauche, arrière droit, vorne rechts, vorne links.
 std::vector<cv::Point2f> matCorners;
 
-// Les marqueurs sont identifiés par leur ID,
-// indépendamment de leur position dans l'image.
+// Die Marker werden anhand ihrer ID erkannt,
+// unabhängig von ihrer Position im Bild.
 std::map<int, std::vector<cv::Point2f>> detectedMarkers;
 
 const std::string CONFIG_PATH = "tests/aruco/aruco_reference.yml";
@@ -31,7 +31,7 @@ void onMouse(int event, int x, int y, int, void*) {
             static_cast<float>(x),
             static_cast<float>(y)
         );
-        std::cout << "Coin " << matCorners.size()
+        std::cout << "Ecke " << matCorners.size()
                   << " : " << x << ", " << y << "\n";
     }
 }
@@ -50,13 +50,13 @@ int main() {
     using namespace openni;
 
     if (OpenNI::initialize() != STATUS_OK) {
-        std::cerr << "Erreur OpenNI\n";
+        std::cerr << "OpenNI-Fehler\n";
         return 1;
     }
 
     Device device;
     if (device.open(ANY_DEVICE) != STATUS_OK) {
-        std::cerr << "Camera Astra introuvable\n";
+        std::cerr << "Astra-Kamera nicht gefunden\n";
         OpenNI::shutdown();
         return 1;
     }
@@ -64,7 +64,7 @@ int main() {
     VideoStream colorStream;
     if (colorStream.create(device, SENSOR_COLOR) != STATUS_OK ||
         colorStream.start() != STATUS_OK) {
-        std::cerr << "Erreur flux RGB\n";
+        std::cerr << "Fehler im RGB-Stream\n";
         colorStream.destroy();
         device.close();
         OpenNI::shutdown();
@@ -80,11 +80,11 @@ int main() {
     cv::setMouseCallback("ArUco Calibration", onMouse);
 
     std::cout
-        << "A : capturer les marqueurs\n"
-        << "M : choisir 4 coins manuellement\n"
-        << "S : sauvegarder la reference\n"
-        << "R : effacer les coins manuels\n"
-        << "Q : quitter\n";
+        << "A : Marker aufnehmen\n"
+        << "M : 4 Ecken manuell auswählen\n"
+        << "S : Referenz speichern\n"
+        << "R : manuell gewählte Ecken löschen\n"
+        << "Q : Beenden\n";
 
     bool manualMode = false;
 
@@ -106,8 +106,8 @@ int main() {
         cv::Mat bgr;
         cv::cvtColor(rgb, bgr, cv::COLOR_RGB2BGR);
 
-        // La camera Astra produit ici un flux dont
-        // les marqueurs apparaissent en miroir.
+        // Die Astra-Kamera liefert hier einen Stream, in dem
+        // die Marker gespiegelt erscheinen.
         cv::Mat flipped;
         cv::flip(bgr, flipped, 1);
 
@@ -116,7 +116,7 @@ int main() {
 
         detector.detectMarkers(flipped, corners, ids);
 
-        // Reconvertir les coordonnees vers le RGB original.
+        // Koordinaten in das ursprüngliche RGB-Bild zurückrechnen.
         const float width = static_cast<float>(bgr.cols);
 
         for (auto& marker : corners) {
@@ -188,7 +188,7 @@ int main() {
         if (key == 'm' || key == 'M') {
             manualMode = true;
             matCorners.clear();
-            std::cout << "Clique les 4 coins du tapis.\n";
+            std::cout << "Die 4 Ecken der Matte anklicken.\n";
         }
 
         if (key == 'r' || key == 'R') {
@@ -196,7 +196,7 @@ int main() {
         }
 
         if (key == 'a' || key == 'A') {
-            std::cout << "Marqueurs visibles : "
+            std::cout << "Sichtbare Marker: "
                       << detectedMarkers.size() << "/4\n";
         }
 
@@ -206,14 +206,14 @@ int main() {
                 detectedMarkers.size() != 4) {
 
                 std::cout
-                    << "Reference incomplete : 4 marqueurs "
-                    << "et 4 coins necessaires.\n";
+                    << "Referenz unvollständig: 4 Marker "
+                    << "und 4 Ecken erforderlich.\n";
                 continue;
             }
 
-            // Chaque coin du tapis est memorise dans
-            // le repere local de son marqueur.
-            // La relation est une homographie locale.
+            // Jede Ecke der Matte wird im
+            // lokalen Koordinatensystem ihres Markers gespeichert.
+            // Die Beziehung ist eine lokale Homografie.
             cv::FileStorage fs(
                 CONFIG_PATH,
                 cv::FileStorage::WRITE
@@ -223,7 +223,7 @@ int main() {
             fs << "output_height" << OUTPUT_HEIGHT;
             fs << "marker_size_cm" << 10.5;
 
-            // Association a verifier sur l'installation.
+            // Zuordnung am Aufbau überprüfen.
             const std::array<int, 4> markerIds = {
                 0, 1, 2, 3
             };
@@ -242,9 +242,9 @@ int main() {
                     {0, 1}
                 };
 
-                // Les coins ArUco renvoyes apres flip
-                // ont un ordre miroir : on sauvegarde
-                // la transformation correspondante.
+                // Die nach der Spiegelung zurückgegebenen ArUco-Ecken
+                // sind gespiegelt angeordnet; gespeichert wird
+                // die zugehörige Transformation.
                 cv::Mat H = cv::getPerspectiveTransform(
                     pts, local
                 );
@@ -267,7 +267,7 @@ int main() {
             fs.release();
 
             std::cout
-                << "Reference enregistree : "
+                << "Referenz gespeichert: "
                 << CONFIG_PATH << "\n";
         }
     }

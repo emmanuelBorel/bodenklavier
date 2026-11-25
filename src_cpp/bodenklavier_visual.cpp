@@ -22,7 +22,7 @@ using namespace cv;
 
 
 // ============================================================
-// Objets globaux
+// Globale Objekte
 // ============================================================
 
 MatCalibration calibration;
@@ -32,17 +32,17 @@ NoteMapper noteMapper;
 
 
 // ============================================================
-// Derniere image Depth rectifiee
+// Letztes entzerrtes Tiefenbild
 //
-// Elle est conservee ici afin que la touche C puisse enregistrer
-// le tapis vide comme profondeur de reference.
+// Es wird hier gespeichert, damit mit der Taste C
+// die leere Matte als Tiefenreferenz erfasst werden kann.
 // ============================================================
 
 Mat latestRectifiedDepth;
 
 
 // ============================================================
-// Callback souris pour la calibration
+// Maus-Callback für die Kalibrierung
 // ============================================================
 
 void mouseCallback(
@@ -64,7 +64,7 @@ void mouseCallback(
             );
 
             cout
-                << "Point de calibration ajoute : "
+                << "Kalibrierungspunkt hinzugefügt : "
                 << x
                 << ", "
                 << y
@@ -81,13 +81,13 @@ void mouseCallback(
 int main()
 {
     // ========================================================
-    // 1. INITIALISATION OPENNI
+    // 1. OPENNI INITIALISIEREN
     // ========================================================
 
     if (OpenNI::initialize() != STATUS_OK)
     {
         cerr
-            << "Erreur initialisation OpenNI : "
+            << "Fehler bei der OpenNI-Initialisierung : "
             << OpenNI::getExtendedError()
             << endl;
 
@@ -101,7 +101,7 @@ int main()
     if (device.open(ANY_DEVICE) != STATUS_OK)
     {
         cerr
-            << "Erreur ouverture camera : "
+            << "Fehler beim Oeffnen der Kamera : "
             << OpenNI::getExtendedError()
             << endl;
 
@@ -112,7 +112,7 @@ int main()
 
 
     // ========================================================
-    // 2. FLUX DEPTH
+    // 2. TIEFENSTREAM
     // ========================================================
 
     VideoStream depthStream;
@@ -126,7 +126,7 @@ int main()
     )
     {
         cerr
-            << "Erreur creation depth stream."
+            << "Fehler beim Erstellen des Tiefenstreams."
             << endl;
 
         device.close();
@@ -139,7 +139,7 @@ int main()
     if (depthStream.start() != STATUS_OK)
     {
         cerr
-            << "Erreur demarrage depth stream."
+            << "Fehler beim Starten des Tiefenstreams."
             << endl;
 
         depthStream.destroy();
@@ -153,7 +153,7 @@ int main()
 
 
     // ========================================================
-    // 3. FLUX RGB
+    // 3. RGB-STREAM
     // ========================================================
 
     VideoStream colorStream;
@@ -178,29 +178,29 @@ int main()
                 colorAvailable = true;
 
                 cout
-                    << "Flux couleur demarre."
+                    << "Farbstrom gestartet."
                     << endl;
             }
             else
             {
                 cerr
-                    << "Impossible de demarrer "
-                    << "le flux couleur."
+                    << "Starten fehlgeschlagen: "
+                    << "Farbstrom."
                     << endl;
             }
         }
         else
         {
             cerr
-                << "Impossible de creer "
-                << "le flux couleur."
+                << "Erstellen fehlgeschlagen: "
+                << "Farbstrom."
                 << endl;
         }
     }
     else
     {
         cerr
-            << "Aucun capteur couleur detecte."
+            << "Kein Farbsensor erkannt."
             << endl;
     }
 
@@ -232,13 +232,13 @@ int main()
 
                 cout
                     << "Image registration "
-                    << "DEPTH_TO_COLOR activee."
+                    << "DEPTH_TO_COLOR aktiviert."
                     << endl;
             }
             else
             {
                 cerr
-                    << "Echec activation image registration : "
+                    << "Bildregistrierung konnte nicht aktiviert werden : "
                     << OpenNI::getExtendedError()
                     << endl;
             }
@@ -247,24 +247,24 @@ int main()
         {
             cerr
                 << "IMAGE_REGISTRATION_DEPTH_TO_COLOR "
-                << "non supporte."
+                << "nicht unterstützt."
                 << endl;
         }
     }
 
 
     // ========================================================
-    // 5. FENETRES
+    // 5. FENSTER
     // ========================================================
 
     const string colorWindow =
-        "Bodenklavier - Calibration RGB";
+        "Bodenklavier - RGB-Kalibrierung";
 
     const string depthWindow =
         "Bodenklavier - Depth";
 
     const string rectifiedWindow =
-        "Bodenklavier - Tapis rectifie";
+        "Bodenklavier - Entzerrte Matte";
 
 
     if (colorAvailable)
@@ -290,7 +290,7 @@ int main()
 
 
     // ========================================================
-    // 6. INFORMATIONS TERMINAL
+    // 6. TERMINALAUSGABEN
     // ========================================================
 
     cout << endl;
@@ -300,7 +300,7 @@ int main()
         << endl;
 
     cout
-        << "        BODENKLAVIER - SYSTEME 3D         "
+        << "        BODENKLAVIER - 3D-SYSTEM         "
         << endl;
 
     cout
@@ -313,24 +313,24 @@ int main()
     if (colorAvailable)
     {
         cout
-            << "Clique sur les 4 coins du tapis "
-            << "dans la fenetre RGB :"
+            << "Die 4 Ecken der Matte anklicken "
+            << "im RGB-Fenster:"
             << endl;
 
         cout
-            << "1. Coin superieur gauche"
+            << "1. Ecke oben links"
             << endl;
 
         cout
-            << "2. Coin superieur droit"
+            << "2. Ecke oben rechts"
             << endl;
 
         cout
-            << "3. Coin inferieur droit"
+            << "3. Ecke unten rechts"
             << endl;
 
         cout
-            << "4. Coin inferieur gauche"
+            << "4. Ecke unten links"
             << endl;
     }
 
@@ -351,20 +351,20 @@ int main()
     cout << endl;
 
     cout
-        << "Commandes :"
+        << "Bedienung:"
         << endl;
 
     cout
-        << "C = capturer le tapis vide "
-        << "comme reference Depth"
+        << "C = leere Matte aufnehmen "
+        << "als Tiefenreferenz"
         << endl;
 
     cout
-        << "R = recommencer la calibration"
+        << "R = Kalibrierung neu starten"
         << endl;
 
     cout
-        << "Q = quitter"
+        << "Q = Beenden"
         << endl;
 
     cout << endl;
@@ -379,7 +379,7 @@ int main()
 
 
     // ========================================================
-    // 8. BOUCLE PRINCIPALE
+    // 8. HAUPTSCHLEIFE
     // ========================================================
 
     KeyStateManager* keyStateManager =
@@ -395,7 +395,7 @@ if (
 )
 {
     cerr
-        << "Audio non disponible."
+        << "Audio nicht verfuegbar."
         << endl;
 }
 else
@@ -507,7 +507,7 @@ else
 
 
         // ====================================================
-        // VISUALISATION DEPTH
+        // TIEFENBILDANZEIGE
         // ====================================================
 
         Mat depth8;
@@ -558,7 +558,7 @@ else
             putText(
                 depthColored,
 
-                "Reference Depth: OK",
+                "Tiefenreferenz: OK",
 
                 Point(20, 70),
 
@@ -580,7 +580,7 @@ else
             putText(
                 depthColored,
 
-                "Reference Depth: NON",
+                "Tiefenreferenz: NEIN",
 
                 Point(20, 70),
 
@@ -655,14 +655,14 @@ else
 
 
                 // ============================================
-                // Image propre sans annotations
+                // Bild ohne Einblendungen
                 // ============================================
 
                 Mat cleanBgr =
                     bgr.clone();
 
                 // ============================================
-                // CALIBRATION AUTOMATIQUE ARUCO
+                // AUTOMATISCHE ARUCO-KALIBRIERUNG
                 // ============================================
 
                 if (arucoAvailable &&
@@ -691,8 +691,8 @@ else
                                 ).count();
 
                             cout << "====================================" << endl;
-                            cout << "CALIBRATION ARUCO TERMINEE" << endl;
-                            cout << "Duree : " << calibrationDuration << " secondes" << endl;
+                            cout << "ARUCO-KALIBRIERUNG ABGESCHLOSSEN" << endl;
+                            cout << "Dauer: " << calibrationDuration << " Sekunden" << endl;
                             int total = arucoCalibration.getTotalFrames();
                             int incomplete = arucoCalibration.getIncompleteFrames();
 
@@ -700,27 +700,27 @@ else
                                 ? 100.0 * (total - incomplete) / total
                                 : 0.0;
 
-                            cout << "Images analysees : " << total << endl;
-                            cout << "Images incompletes : " << incomplete << endl;
-                            cout << "Taux d'images valides : "
+                            cout << "Analysierte Bilder: " << total << endl;
+                            cout << "Unvollstaendige Bilder: " << incomplete << endl;
+                            cout << "Anteil gueltiger Bilder: "
                                  << detectionRate << " %" << endl;
 
                             auto misses = arucoCalibration.getMarkerMisses();
 
-                            cout << "Marqueurs absents par image :" << endl;
+                            cout << "Fehlende Marker pro Bild:" << endl;
 
                             for (int id = 0; id < 4; ++id)
                             {
                                 cout << "ArUco ID " << id
                                      << " : " << misses[id]
-                                     << " images" << endl;
+                                     << " Bilder" << endl;
                             }
                             cout << "====================================" << endl;
 
-                            cout << "Calibration automatique ArUco OK."
+                            cout << "Automatische ArUco-Kalibrierung erfolgreich."
                                 << endl;
 
-                            cout << "Tapis rectifie automatiquement."
+                            cout << "Matte automatisch entzerrt."
                                 << endl;
                         }
                     }
@@ -728,7 +728,7 @@ else
 
 
                 // ============================================
-                // POINTS DE CALIBRATION
+                // KALIBRIERUNGSPUNKTE
                 // ============================================
 
                 const auto& corners =
@@ -784,13 +784,13 @@ else
 
 
                 // ============================================
-                // CALIBRATION COMPLETE
+                // KALIBRIERUNG ABGESCHLOSSEN
                 // ============================================
 
                 if (corners.size() == 4)
                 {
                     // ========================================
-                    // Dessiner contour tapis
+                    // Umriss der Matte zeichnen
                     // ========================================
 
                     for (
@@ -841,10 +841,10 @@ else
 
 
                     // ========================================
-                    // DIMENSIONS RECTIFIEES DU TAPIS
+                    // ABMESSUNGEN DER ENTZERRTEN MATTE
                     //
                     // 255 cm x 80 cm
-                    // environ 5 pixels / cm
+                    // ungefähr 5 Pixel / cm
                     // ========================================
 
                     const int rectifiedWidth =
@@ -855,7 +855,7 @@ else
 
 
                     // ========================================
-                    // HOMOGRAPHIE
+                    // HOMOGRAFIE
                     // ========================================
 
                     Mat H =
@@ -868,7 +868,7 @@ else
                     if (!H.empty())
                     {
                         // ====================================
-                        // RECTIFICATION RGB
+                        // RGB-ENTZERRUNG
                         // ====================================
 
                         Mat rectifiedMat;
@@ -889,10 +889,10 @@ else
 
 
                         // ====================================
-                        // RECTIFICATION DEPTH
+                        // TIEFENBILDENTZERRUNG
                         //
-                        // INTER_NEAREST est important pour
-                        // ne pas interpoler les valeurs Depth.
+                        // INTER_NEAREST ist wichtig, um
+                        // die Tiefenwerte nicht zu interpolieren.
                         // ====================================
 
                         Mat rectifiedDepth;
@@ -915,8 +915,8 @@ else
 
 
                         // ====================================
-                        // Sauvegarder la dernière image Depth
-                        // rectifiée.
+                        // Das letzte entzerrte Tiefenbild
+                        // speichern.
                         // ====================================
 
                         rectifiedDepth.copyTo(
@@ -925,7 +925,7 @@ else
 
 
                         // ====================================
-                        // GENERATION DES 24 TOUCHES
+                        // ERZEUGUNG DER 24 TASTEN
                         // ====================================
 
                         PianoLayout pianoLayout(
@@ -946,13 +946,13 @@ else
                                 );
 
                             cout
-                                << "KeyStateManager initialise."
+                                << "KeyStateManager initialisiert."
                                 << endl;
                         }
 
 
                         // ====================================
-                        // DETECTION DES TOUCHES
+                        // TASTENERKENNUNG
                         // ====================================
                         auto detectionStart = std::chrono::steady_clock::now();
 
@@ -973,7 +973,7 @@ else
 
 
                         // ====================================
-                        // RESOLUTION DES CONFLITS SPATIAUX
+                        // AUFLÖSUNG RÄUMLICHER KONFLIKTE
                         // ====================================
 
                         vector<int> touchedKeys =
@@ -984,7 +984,7 @@ else
 
 
                         // ====================================
-                        // EVENEMENTS DES TOUCHES
+                        // TASTENEREIGNISSE
                         // ====================================
 
                         vector<KeyEvent> keyEvents;
@@ -1013,7 +1013,7 @@ else
                                     << "PRESS : "
                                     << event.note
                                     << endl;
-                                //convertir l'identifiant physique en note musicale
+                                //Physische Kennung in eine musikalische Note umwandeln
                                 string musicalNote =
                                 noteMapper.toMusicalNote(
                                     event.note
@@ -1026,7 +1026,7 @@ else
                                     ).count();
 
                                 cout << "[T5] Note : " << musicalNote
-                                    << " | Latence traitement : "
+                                    << " | Verarbeitungslatenz : "
                                     << latencyMs << " ms" << endl;
 
                                 audioEngine.play(musicalNote);
@@ -1040,7 +1040,7 @@ else
                                     << "RELEASE : "
                                     << event.note
                                     << endl;
-                                //utlisliser la meme correspondance pour arreter le son
+                                //Dieselbe Zuordnung verwenden, um den Klang zu stoppen
                                 string musicalNote = 
                                 noteMapper.toMusicalNote(
                                     event.note
@@ -1054,7 +1054,7 @@ else
 
 
                         // ====================================
-                        // Dessiner les zones normales
+                        // Normale Bereiche zeichnen
                         // ====================================
 
                         pianoLayout.draw(
@@ -1063,8 +1063,8 @@ else
 
 
                         // ====================================
-                        // Dessiner les touches detectees
-                        // en vert
+                        // Erkannte Tasten
+                        // grün zeichnen
                         // ====================================
 
                         for (
@@ -1103,7 +1103,7 @@ else
 
 
                         // ====================================
-                        // Afficher statut de la référence
+                        // Status der Referenz anzeigen
                         // ====================================
 
                         if (
@@ -1113,7 +1113,7 @@ else
                             putText(
                                 rectifiedMat,
 
-                                "REFERENCE DEPTH OK",
+                                "TIEFENREFERENZ OK",
 
                                 Point(
                                     20,
@@ -1138,7 +1138,7 @@ else
                             putText(
                                 rectifiedMat,
 
-                                "APPUYER SUR C : TAPIS VIDE",
+                                "C DRUECKEN: LEERE MATTE",
 
                                 Point(
                                     20,
@@ -1161,7 +1161,7 @@ else
 
 
                         // ====================================
-                        // Affichage tapis rectifie
+                        // Entzerrte Matte anzeigen
                         // ====================================
 
                         imshow(
@@ -1173,11 +1173,11 @@ else
                 else
                 {
                     // ========================================
-                    // Calibration pas encore complete
+                    // Kalibrierung noch nicht abgeschlossen
                     // ========================================
 
                     string message =
-                        "Coin suivant : "
+                        "Naechste Ecke: "
                         +
                         to_string(
                             corners.size()
@@ -1213,7 +1213,7 @@ else
 
 
                 // ============================================
-                // Affichage RGB
+                // RGB-Bild anzeigen
                 // ============================================
 
                 imshow(
@@ -1225,7 +1225,7 @@ else
 
 
         // ====================================================
-        // CLAVIER
+        // TASTATUR
         // ====================================================
 
         char c =
@@ -1235,7 +1235,7 @@ else
 
 
         // ====================================================
-        // Q = QUITTER
+        // Q = BEENDEN
         // ====================================================
 
         if (
@@ -1248,14 +1248,14 @@ else
         }
 
         // ============================================
-        // A = RECALIBRATION AUTOMATIQUE ARUCO
+        // A = AUTOMATISCHE ARUCO-NEUKALIBRIERUNG
         // ============================================
 
         if (c == 'a' || c == 'A')
         {
             if (!arucoAvailable)
             {
-                cout << "Reference ArUco indisponible." << endl;
+                cout << "ArUco-Referenz nicht verfügbar." << endl;
             }
             else
             {
@@ -1276,15 +1276,15 @@ else
 
                 destroyWindow(rectifiedWindow);
 
-                cout << "Recalibration automatique ArUco..."
+                cout << "Automatische ArUco-Neukalibrierung..."
                     << endl;
-                cout << "Attente de 30 images valides."
+                cout << "Warten auf 30 gültige Bilder."
                     << endl;
             }
         }
 
         // ============================================
-        // M = CALIBRATION MANUELLE
+        // M = MANUELLE KALIBRIERUNG
         // ============================================
 
         if (c == 'm' || c == 'M')
@@ -1305,16 +1305,16 @@ else
 
             destroyWindow(rectifiedWindow);
 
-            cout << "Mode calibration manuelle active."
+            cout << "Manuelle Kalibrierung aktiviert."
                 << endl;
 
-            cout << "Clique sur les 4 coins du tapis."
+            cout << "Die 4 Ecken der Matte anklicken."
                 << endl;
         }
 
 
         // ====================================================
-        // R = RESET CALIBRATION
+        // R = KALIBRIERUNG ZURÜCKSETZEN
         // ====================================================
 
         if (
@@ -1323,7 +1323,7 @@ else
             calibration.reset();
             arucoCalibration.reset();
 
-            //Chono neu starten
+            //Stoppuhr neu starten
             calibrationStart = std::chrono::steady_clock::now();
             
             touchDetector.clearReference();
@@ -1348,18 +1348,18 @@ else
             cout << endl;
 
             cout
-                << "Calibration reinitialisee."
+                << "Kalibrierung zurückgesetzt."
                 << endl;
 
             cout
-                << "Clique a nouveau sur "
-                << "les 4 coins du tapis."
+                << "Erneut auf "
+                << "die 4 Ecken der Matte klicken."
                 << endl;
         }
 
 
         // ====================================================
-        // C = CAPTURE REFERENCE DEPTH
+        // C = TIEFENREFERENZ AUFNEHMEN
         // ====================================================
 
         if (
@@ -1386,16 +1386,16 @@ else
                     << endl;
 
                 cout
-                    << "REFERENCE DEPTH ENREGISTREE"
+                    << "TIEFENREFERENZ GESPEICHERT"
                     << endl;
 
                 cout
-                    << "Le tapis doit rester fixe."
+                    << "Die Matte darf nicht verschoben werden."
                     << endl;
 
                 cout
-                    << "Tu peux maintenant poser "
-                    << "un pied sur une touche."
+                    << "Jetzt kann "
+                    << "ein Fuß auf eine Taste gestellt werden."
                     << endl;
 
                 cout
@@ -1407,20 +1407,20 @@ else
             else
             {
                 cout
-                    << "Impossible de capturer "
-                    << "la reference Depth."
+                    << "Aufnahme fehlgeschlagen: "
+                    << "Tiefenreferenz."
                     << endl;
 
                 cout
-                    << "Effectue d'abord la calibration "
-                    << "des 4 coins."
+                    << "Zuerst die Kalibrierung "
+                    << "der 4 Ecken durchführen."
                     << endl;
             }
         }
 
 
         // ====================================================
-        // Petit délai
+        // Kurze Pause
         // ====================================================
 
         usleep(
@@ -1430,7 +1430,7 @@ else
 
 
     // ========================================================
-    // 9. NETTOYAGE
+    // 9. AUFRÄUMEN
     // ========================================================
 
     if (colorAvailable)
