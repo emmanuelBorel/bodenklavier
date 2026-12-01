@@ -338,6 +338,24 @@ veränderten Bedingungen überprüft beziehungsweise neu erstellt werden.
 
 ---
 
+## Ergänzende Beleuchtungsversuche mit der RGB-Kamera
+
+Über die Beleuchtungsversuche hinweg erwies sich die RGB-Tastenerkennung als
+instabil. Bei natürlichem Tageslicht im Raum waren weiße Tasten besser
+erkennbar als schwarze. Bei künstlicher Raumbeleuchtung durch Lampen wurden
+schwarze Tasten gut erkannt. Weiße Tasten waren beim Aufsetzen des Fußes
+häufig schwer zu erkennen.
+
+Die Beobachtungen ergänzen T4 qualitativ. Für diese Zusatzreihe liegen hier
+keine Einzelzählungen oder gemessenen Beleuchtungsstärken vor. Die Befunde
+werden daher unabhängig von den Anzahlen der ursprünglichen T4-Reihe
+dokumentiert.
+
+Die [Startanleitung](Startanleitung.md) beschreibt Voraussetzungen, Build,
+Programmstart, Kalibrierung, Referenzaufnahme und Bedienung beider Varianten.
+
+---
+
 ## Gesamtstand und nächste Schritte
 
 Das Repository enthält einen spielbaren Tiefenkamera-Prototyp mit Audioausgabe,
