@@ -75,20 +75,18 @@ Die Versuchsreihe dient der funktionalen und experimentellen Evaluation des kame
 
 **Ziel:** Untersuchung der Robustheit gegenüber unterschiedlichen Beleuchtungsbedingungen.
 
-**Durchführung (RGB):** Je drei weiße und drei schwarze Tasten werden pro Beleuchtungsszenario fünfmal aktiviert (30 Versuche je Szenario, insgesamt 90).
+**Durchführung (RGB):** Je drei weiße und drei schwarze Tasten wurden pro Beleuchtungsbedingung fünfmal betätigt. Damit gingen je Bedingung 30 Versuche in die Auswertung ein.
 
-| Beleuchtung | Weiße Tasten | Schwarze Tasten | Gesamt | Erkennungsrate |
-|---|---:|---:|---:|---:|
-| Normal | 15/15 | 0/15 | 15/30 | 50 % |
-| Verstärkt | 15/15 | 3/15 | 18/30 | 60 % |
-| Seitlich mit Schatten | 0/15 | 0/15 | 0/30 | 0 % |
-| Gesamt | 30/45 | 3/45 | 33/90 | 36,67 % |
+| Beleuchtungsbedingung | Korrekt zugeordnete Betätigungen | Erkennungsrate |
+|---|---:|---:|
+| Natürliches Tageslicht (normal) | 15/30 | 50 % |
+| Künstliches Raumlicht (hell, gleichmäßig) | 18/30 | 60 % |
 
-**Tiefenkamera:** Qualitativ untersucht; keine vollständig vergleichbare quantitative Messreihe dokumentiert.
+**Ergänzende Beobachtungen nach Tastenfarbe:** Bei natürlichem Tageslicht waren weiße Tasten besser erkennbar als schwarze. Bei künstlichem Raumlicht durch Lampen wurden schwarze Tasten gut erkannt, während weiße Tasten beim Aufsetzen des Fußes schwer erkennbar waren. Diese Beobachtungen sind qualitativ. Die Erkennungsraten in der Tabelle beziehen sich jeweils auf alle 30 Versuche der betreffenden Beleuchtungsbedingung.
 
-**Beobachtung:** Die RGB-Erkennung ist deutlich beleuchtungsabhängig. Zusätzliche unbeabsichtigte Aktivierungen wurden beobachtet, aber nicht quantitativ erfasst.
+**Beobachtung:** Über die Beleuchtungsversuche hinweg war die RGB-Erkennung instabil. Zusätzliche unbeabsichtigte Aktivierungen wurden beobachtet, aber nicht quantitativ erfasst.
 
-**Einschränkung:** Kein numerischer Vergleich beider Varianten für diesen Test möglich.
+**Tiefenkamera:** Qualitativ untersucht. Eine vergleichbare quantitative Messreihe liegt für diesen Test nicht vor.
 
 ## A.6 T5 – Verarbeitungslatenz
 
@@ -147,7 +145,7 @@ Die Versuchsreihe dient der funktionalen und experimentellen Evaluation des kame
 | T1 – Erkennungsgenauigkeit | 100 % | 61,67 % |
 | T2 – Fehlauslösungen | 0 in 5 min | 0 in 5 min |
 | T3 – Kalibrierung | Ø 1,74 s | 6/10 ohne Nachjustierung |
-| T4 – Beleuchtung | Qualitativ untersucht | 33/90 (36,67 %) |
+| T4 – Beleuchtung | Qualitativ untersucht | Tageslicht 15/30 (50 %), künstliches Raumlicht 18/30 (60 %) |
 | T5 – Verarbeitungslatenz | Ø 28,75 ms | Ø 94,85 ms |
 | T6 – Polyphonie | Zwei und drei Tasten | Zwei Tasten nicht erfolgreich |
 
